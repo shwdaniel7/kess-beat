@@ -1,0 +1,6 @@
+dist/
+public/
+assets-src/
+package-lock.json
+PLANO.md
+src/content/charts/

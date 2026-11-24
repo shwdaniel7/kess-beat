@@ -1,0 +1,40 @@
+:root {
+  --bg: #0d0a12;
+  --fg: #f4eef7;
+  --muted: #9a8fa3;
+  --theme: #e86ca6; /* trocado em runtime pela cor do personagem */
+  --font-display: 'Orbitron', system-ui, sans-serif;
+  --font-body: 'Poppins', system-ui, sans-serif;
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  margin: 0;
+  height: 100%;
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-body);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

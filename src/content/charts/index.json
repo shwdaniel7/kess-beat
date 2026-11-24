@@ -1,0 +1,242 @@
+[
+  {
+    "song": "distortion",
+    "key": "easy",
+    "name": "EASY",
+    "level": 3,
+    "notes": 341,
+    "holds": 0,
+    "bpm": 176
+  },
+  {
+    "song": "distortion",
+    "key": "hard",
+    "name": "HARD",
+    "level": 9,
+    "notes": 1022,
+    "holds": 0,
+    "bpm": 176
+  },
+  {
+    "song": "distortion",
+    "key": "normal-v1",
+    "name": "NORMAL (v1)",
+    "level": 8,
+    "notes": 596,
+    "holds": 0,
+    "bpm": 176
+  },
+  {
+    "song": "distortion",
+    "key": "normal",
+    "name": "NORMAL",
+    "level": 6,
+    "notes": 640,
+    "holds": 0,
+    "bpm": 176
+  },
+  {
+    "song": "guitar-loneliness",
+    "key": "easy-v1",
+    "name": "EASY (v1)",
+    "level": 4,
+    "notes": 492,
+    "holds": 44,
+    "bpm": 192.99
+  },
+  {
+    "song": "guitar-loneliness",
+    "key": "easy",
+    "name": "EASY",
+    "level": 3,
+    "notes": 384,
+    "holds": 0,
+    "bpm": 192.99
+  },
+  {
+    "song": "guitar-loneliness",
+    "key": "hard-v1",
+    "name": "HARD (v1)",
+    "level": 12,
+    "notes": 747,
+    "holds": 0,
+    "bpm": 192.99
+  },
+  {
+    "song": "guitar-loneliness",
+    "key": "hard",
+    "name": "HARD",
+    "level": 9,
+    "notes": 1156,
+    "holds": 0,
+    "bpm": 192.99
+  },
+  {
+    "song": "guitar-loneliness",
+    "key": "normal",
+    "name": "NORMAL",
+    "level": 6,
+    "notes": 721,
+    "holds": 0,
+    "bpm": 192.99
+  },
+  {
+    "song": "karakara",
+    "key": "easy-v1",
+    "name": "EASY (v1)",
+    "level": 4,
+    "notes": 554,
+    "holds": 0,
+    "bpm": 189.99
+  },
+  {
+    "song": "karakara",
+    "key": "easy",
+    "name": "EASY",
+    "level": 3,
+    "notes": 445,
+    "holds": 0,
+    "bpm": 189.99
+  },
+  {
+    "song": "karakara",
+    "key": "hard",
+    "name": "HARD",
+    "level": 9,
+    "notes": 1336,
+    "holds": 0,
+    "bpm": 189.99
+  },
+  {
+    "song": "karakara",
+    "key": "normal-v1",
+    "name": "NORMAL (v1)",
+    "level": 7,
+    "notes": 475,
+    "holds": 74,
+    "bpm": 189.99
+  },
+  {
+    "song": "karakara",
+    "key": "normal",
+    "name": "NORMAL",
+    "level": 6,
+    "notes": 833,
+    "holds": 0,
+    "bpm": 189.99
+  },
+  {
+    "song": "nani-ga-warui",
+    "key": "easy-v1",
+    "name": "EASY (v1)",
+    "level": 4,
+    "notes": 224,
+    "holds": 28,
+    "bpm": 183.06,
+    "warning": "tempo não constante no áudio: as linhas de beat só batem nos ~30 s iniciais"
+  },
+  {
+    "song": "nani-ga-warui",
+    "key": "easy",
+    "name": "EASY",
+    "level": 3,
+    "notes": 149,
+    "holds": 0,
+    "bpm": 183.06,
+    "warning": "tempo não constante no áudio: as linhas de beat só batem nos ~30 s iniciais"
+  },
+  {
+    "song": "nani-ga-warui",
+    "key": "hard-v1",
+    "name": "HARD (v1)",
+    "level": 11,
+    "notes": 326,
+    "holds": 15,
+    "bpm": 183.06,
+    "warning": "tempo não constante no áudio: as linhas de beat só batem nos ~30 s iniciais"
+  },
+  {
+    "song": "nani-ga-warui",
+    "key": "hard",
+    "name": "HARD",
+    "level": 9,
+    "notes": 443,
+    "holds": 0,
+    "bpm": 183.06,
+    "warning": "tempo não constante no áudio: as linhas de beat só batem nos ~30 s iniciais"
+  },
+  {
+    "song": "nani-ga-warui",
+    "key": "normal-v1",
+    "name": "NORMAL (v1)",
+    "level": 7,
+    "notes": 245,
+    "holds": 20,
+    "bpm": 183.06,
+    "warning": "tempo não constante no áudio: as linhas de beat só batem nos ~30 s iniciais"
+  },
+  {
+    "song": "nani-ga-warui",
+    "key": "normal",
+    "name": "NORMAL",
+    "level": 6,
+    "notes": 279,
+    "holds": 0,
+    "bpm": 183.06,
+    "warning": "tempo não constante no áudio: as linhas de beat só batem nos ~30 s iniciais"
+  },
+  {
+    "song": "seishun-complex",
+    "key": "easy-v1",
+    "name": "EASY (v1)",
+    "level": 4,
+    "notes": 207,
+    "holds": 40,
+    "bpm": 189.96
+  },
+  {
+    "song": "seishun-complex",
+    "key": "easy",
+    "name": "EASY",
+    "level": 3,
+    "notes": 151,
+    "holds": 0,
+    "bpm": 189.96
+  },
+  {
+    "song": "seishun-complex",
+    "key": "hard-v1",
+    "name": "HARD (v1)",
+    "level": 11,
+    "notes": 307,
+    "holds": 45,
+    "bpm": 189.96
+  },
+  {
+    "song": "seishun-complex",
+    "key": "hard",
+    "name": "HARD",
+    "level": 9,
+    "notes": 450,
+    "holds": 0,
+    "bpm": 189.96
+  },
+  {
+    "song": "seishun-complex",
+    "key": "normal-v1",
+    "name": "NORMAL (v1)",
+    "level": 7,
+    "notes": 241,
+    "holds": 47,
+    "bpm": 189.96
+  },
+  {
+    "song": "seishun-complex",
+    "key": "normal",
+    "name": "NORMAL",
+    "level": 6,
+    "notes": 282,
+    "holds": 0,
+    "bpm": 189.96
+  }
+]
