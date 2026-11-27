@@ -4,6 +4,7 @@
  * B: kit visto de cima (2D); anéis se fecham sobre cada peça
  * C: pista com 4 lanes que terminam nas peças; o bumbo é uma barra que atravessa tudo
  * D: partitura de bateria rolando da direita para a esquerda
+ * E: mistura escolhida — pista do C, peças redondas do B, banda do A
  * Lanes: 0 chimbal (D), 1 caixa (F), 2 tom (J), 3 prato (K), 4 bumbo (Espaço).
  */
 import * as THREE from 'three';
@@ -612,4 +613,146 @@ export class VariantA extends DrumBase {
   }
 }
 
-export const VARIANTS = { A: VariantA, B: VariantB, C: VariantC, D: VariantD };
+// ------------------------------------------------------------------ E: mistura (C + peças do B + banda do A)
+
+export class VariantE extends DrumBase {
+  static label = 'Mistura: pista + kit + banda';
+  private band: { img: HTMLImageElement; left: boolean; slot: number }[] = [];
+  private kickPulse = 9;
+
+  constructor(host: HTMLElement, chart: CompiledChart, opts: DrumOptions) {
+    super(host, chart, opts);
+    // Bocchi e Kita à esquerda, Ryo à direita (como no palco)
+    let l = 0;
+    for (const b of opts.band) {
+      const img = new Image();
+      img.src = b.sprite;
+      const left = b.id !== 'ryo';
+      this.band.push({ img, left, slot: left ? l++ : 0 });
+    }
+  }
+
+  protected override draw(state: Uint8Array, dt: number) {
+    const g = this.g;
+    const lw = Math.min(this.w * 0.12, 115);
+    const x0 = this.w / 2 - lw * 2;
+    const hitY = this.h * 0.62;
+    const yOf = (time: number) => hitY - ((time - this.t) / this.lead) * hitY;
+    const lx = (l: number) => x0 + lw * (l + 0.5);
+    const pr = lw * 0.42;
+
+    this.kickPulse = this.hitAge[KICK]! < this.kickPulse ? 0 : this.kickPulse + dt;
+    const kick = Math.max(0, 1 - this.hitAge[KICK]! / 0.18);
+
+    // banda (do A): balança no bumbo
+    for (const b of this.band) {
+      if (!b.img.complete || !b.img.naturalWidth) continue;
+      const h = this.h * 0.62;
+      const w = (h * b.img.naturalWidth) / b.img.naturalHeight;
+      const x = b.left ? x0 - w * (0.95 + b.slot * 0.55) : x0 + lw * 4 + w * 0.05;
+      const sq = 1 - 0.04 * kick;
+      g.globalAlpha = 0.9;
+      g.drawImage(b.img, x, this.h * 0.96 - h * sq, w, h * sq);
+      g.globalAlpha = 1;
+    }
+
+    // pista (do C)
+    g.fillStyle = 'rgba(13,10,18,0.78)';
+    g.fillRect(x0, 0, lw * 4, this.h);
+    for (let l = 0; l < 4; l++) {
+      const hit = Math.max(0, 1 - this.hitAge[l]! / 0.12);
+      if (hit > 0) {
+        const gr = g.createLinearGradient(0, hitY, 0, hitY - 240);
+        gr.addColorStop(0, css(PIECES[l]!.color, 0.35 * hit));
+        gr.addColorStop(1, css(PIECES[l]!.color, 0));
+        g.fillStyle = gr;
+        g.fillRect(x0 + lw * l, hitY - 240, lw, 240);
+      }
+      g.fillStyle = 'rgba(255,255,255,0.07)';
+      g.fillRect(x0 + lw * l, 0, 1, this.h);
+    }
+
+    // bumbo: tambor grande de frente embaixo das peças (pele com o nome da banda)
+    const kx = this.w / 2;
+    const ky = hitY + lw * 1.15;
+    const kr = lw * 0.9 * (1 + 0.04 * kick);
+    g.beginPath();
+    g.arc(kx, ky, kr, 0, Math.PI * 2);
+    g.fillStyle = '#efe6d2';
+    g.fill();
+    g.lineWidth = 8 + 6 * kick;
+    g.strokeStyle = css(PIECES[KICK]!.color, 0.7 + 0.3 * kick);
+    g.stroke();
+    g.fillStyle = '#2b2430';
+    g.font = `400 ${Math.round(kr * 0.28)}px "Permanent Marker", cursive`;
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.fillText('kessoku', kx, ky - kr * 0.12);
+    g.font = `700 ${Math.round(kr * 0.14)}px Orbitron, sans-serif`;
+    g.fillText('ESPAÇO', kx, ky + kr * 0.3);
+
+    // peças redondas (do B) no fim de cada lane
+    for (let l = 0; l < 4; l++) {
+      const x = lx(l);
+      const cym = l === 0 || l === 3;
+      const hit = Math.max(0, 1 - this.hitAge[l]! / 0.15);
+      const r = pr * (1 - 0.08 * hit);
+      g.beginPath();
+      g.arc(x, hitY, r, 0, Math.PI * 2);
+      g.fillStyle = cym ? `rgba(150,118,36,${0.85 + 0.15 * hit})` : '#e8e2d2';
+      g.fill();
+      g.lineWidth = 5 + 3 * hit;
+      g.strokeStyle = css(PIECES[l]!.color);
+      g.stroke();
+      if (cym)
+        for (let k = 1; k < 3; k++) {
+          g.beginPath();
+          g.arc(x, hitY, (r * k) / 3, 0, Math.PI * 2);
+          g.lineWidth = 1;
+          g.strokeStyle = 'rgba(255,230,140,0.5)';
+          g.stroke();
+        }
+      if (hit > 0) {
+        g.beginPath();
+        g.arc(x, hitY, r * (1 + 0.6 * (1 - hit)), 0, Math.PI * 2);
+        g.fillStyle = css(PIECES[l]!.color, 0.3 * hit);
+        g.fill();
+      }
+      g.fillStyle = cym ? '#fff' : '#2b2430';
+      g.font = `900 ${Math.round(r * 0.6)}px Orbitron, sans-serif`;
+      g.fillText(this.key(l), x, hitY + 1);
+    }
+
+    // notas: bumbo = barra atravessando (C); outras = bolinhas que, no fim, viram anel se fechando na peça (B)
+    for (const n of this.visible(state)) {
+      const y = yOf(n.time);
+      const missed = state[n.id] === 2;
+      const col = missed ? 'rgba(255,77,106,0.45)' : css(PIECES[n.lane]!.color);
+      if (n.lane === KICK) {
+        g.fillStyle = col;
+        g.beginPath();
+        g.roundRect(x0 + 4, y - 6, lw * 4 - 8, 12, 6);
+        g.fill();
+        continue;
+      }
+      const x = lx(n.lane);
+      g.beginPath();
+      g.arc(x, y, pr * 0.62, 0, Math.PI * 2);
+      g.fillStyle = col;
+      g.fill();
+      g.lineWidth = 3;
+      g.strokeStyle = '#0d0a12';
+      g.stroke();
+      const u = (n.time - this.t) / 0.35; // último 0,35 s: anel de aviso
+      if (u > 0 && u < 1 && !missed) {
+        g.beginPath();
+        g.arc(x, hitY, pr * (1 + 1.2 * u), 0, Math.PI * 2);
+        g.lineWidth = 4;
+        g.strokeStyle = css(PIECES[n.lane]!.color, 1 - u);
+        g.stroke();
+      }
+    }
+  }
+}
+
+export const VARIANTS = { E: VariantE, A: VariantA, B: VariantB, C: VariantC, D: VariantD };

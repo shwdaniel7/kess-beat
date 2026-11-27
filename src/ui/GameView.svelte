@@ -72,7 +72,7 @@
   const protoOn = import.meta.env.DEV && settings.character === 'nijika';
   const PROTO_KEYS = Object.keys(VARIANTS) as (keyof typeof VARIANTS)[];
   const PROTO_LABELS = Object.fromEntries(PROTO_KEYS.map((k) => [k, VARIANTS[k].label]));
-  const variant = ((v) => (PROTO_KEYS.includes(v as never) ? (v as keyof typeof VARIANTS) : 'A'))(
+  const variant = ((v) => (PROTO_KEYS.includes(v as never) ? (v as keyof typeof VARIANTS) : 'E'))(
     new URLSearchParams(location.search).get('variant'),
   );
 
