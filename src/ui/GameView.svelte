@@ -11,7 +11,13 @@
   import { KeyboardInput, type ControlKey } from '$core/input/keyboard';
   import { DEFAULT_WINDOWS } from '$core/judge/judge';
   import type { Settings } from '$core/settings';
+  import { saveRecord } from '$core/records';
+  import type { Rank } from '$core/judge/score';
   import { Playfield } from '$render/playfield';
+  // PROTÓTIPO (descartável): gameplay 3D da Bocchi
+  import { GuitarScene } from '$render/proto-bocchi/guitarScene';
+  import { VARIANTS } from '$render/proto-bocchi/variants';
+  import PrototypeSwitcher from '$ui/PrototypeSwitcher.svelte';
 
   let {
     songId,
@@ -45,6 +51,7 @@
   });
   let dbg = $state({ fps: 0, time: 0, drift: 0, latency: 0, mean: 0, ur: 0, judged: 0, total: 0 });
   let result = $state<SessionResult | null>(null);
+  let newRecord = $state(false);
 
   const song = SONGS.find((s) => s.id === songId)!;
   const character = $derived(characterById(settings.character));
@@ -55,6 +62,24 @@
   let feverSfx: AudioBuffer | null = null;
 
   let sfxCache: SynthSfx | null = null;
+
+  // PROTÓTIPO: variantes da guitarra 3D da Bocchi (só em dev)
+  const protoOn = import.meta.env.DEV && settings.character === 'bocchi';
+  const PROTO_KEYS = ['D', 'A', 'B', 'C', 'off'];
+  const PROTO_LABELS: Record<string, string> = {
+    A: VARIANTS.A.label,
+    B: VARIANTS.B.label,
+    C: VARIANTS.C.label,
+    D: VARIANTS.D.label,
+    off: 'pista 2D atual',
+  };
+  let variant = $state(
+    ((v) => (v && PROTO_KEYS.includes(v) ? v : 'D'))(
+      new URLSearchParams(location.search).get('variant'),
+    ),
+  );
+  let protoHost: HTMLDivElement;
+  let swapVariant: ((v: string) => void) | null = null;
 
   function control(k: ControlKey) {
     if (k === 'fever') {
@@ -145,6 +170,17 @@
         });
         session.onFinish = (r) => {
           result = r;
+          // recorde só de partida de verdade (sem autoplay, sem playtest do editor)
+          if (!r.autoplay && !chartData)
+            newRecord = saveRecord(songId, chartKey, {
+              score: r.score + r.bonus,
+              accuracy: r.accuracy,
+              rank: r.rank as Rank,
+              fullCombo: r.fullCombo,
+              allPerfect: r.allPerfect,
+              character: settings.character,
+              date: new Date().toISOString().slice(0, 10),
+            });
           phase = 'results';
           keyboard?.detach();
         };
@@ -172,8 +208,27 @@
         let fpsN = 0;
         const s = session;
         const kb = keyboard;
-        const pf = playfield;
+        // PROTÓTIPO: Bocchi em dev usa a guitarra 3D (variante por ?variant=)
+        let pf: Playfield | GuitarScene = playfield;
+        if (protoOn) {
+          const pixiPf = playfield;
+          swapVariant = (v) => {
+            if (pf !== pixiPf) pf.destroy();
+            const V = v === 'off' ? null : VARIANTS[v as keyof typeof VARIANTS];
+            app!.stage.visible = !V;
+            pf = V
+              ? new V(protoHost, compiled, {
+                  scrollTimeMs: settings.scrollTimeMs,
+                  theme: character.color,
+                  keyLabels: settings.keybinds.map((k) => k.replace(/^Key|^Digit/, '')),
+                })
+              : pixiPf;
+            variant = v;
+          };
+          swapVariant(variant);
+        }
         app.ticker.add((tk) => {
+          if (pf instanceof GuitarScene) pf.anxiety = 1 - s.rules.hp / 100;
           const info = s.frame(performance.now(), kb.drain());
           pf.combo = s.score.combo;
           pf.fever = s.rules.isFever(info.time);
@@ -229,6 +284,7 @@
       document.removeEventListener('visibilitychange', onVisibility);
       session?.stop();
       keyboard?.detach();
+      swapVariant?.('off'); // destrói a cena 3D do protótipo, se houver
       playfield?.destroy();
       app?.destroy({ removeView: false }, { children: true });
     };
@@ -242,6 +298,15 @@
 <div class="game" style={`--bg: url(${character.bgBlur}); --theme: ${cssColor(character.color)}`}>
   <div class="backdrop"></div>
   <div class="stage" bind:this={host}><canvas bind:this={canvas}></canvas></div>
+  <div class="stage" bind:this={protoHost}></div>
+  {#if protoOn}
+    <PrototypeSwitcher
+      variants={PROTO_KEYS}
+      labels={PROTO_LABELS}
+      current={variant}
+      onChange={(v) => swapVariant?.(v)}
+    />
+  {/if}
 
   {#if phase === 'playing' || phase === 'paused'}
     <div class="hud">
@@ -333,6 +398,7 @@
             FULL COMBO
           </span>{/if}
         {#if result.autoplay}<span class="dim">AUTOPLAY</span>{/if}
+        {#if newRecord}<span>NOVO RECORDE!</span>{/if}
       </div>
       <table>
         <tbody>

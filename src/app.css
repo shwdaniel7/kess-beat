@@ -5,6 +5,9 @@
   --theme: #e86ca6; /* trocado em runtime pela cor do personagem */
   --font-display: 'Orbitron', system-ui, sans-serif;
   --font-body: 'Poppins', system-ui, sans-serif;
+  /* menus do "armário": marcador na caixa, caneta nos bilhetes */
+  --font-marker: 'Permanent Marker', 'Comic Sans MS', cursive;
+  --font-hand: 'Caveat', 'Comic Sans MS', cursive;
   color-scheme: dark;
 }
 

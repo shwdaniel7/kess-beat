@@ -83,6 +83,38 @@ export class AudioEngine {
     };
   }
 
+  /**
+   * Música de menu/prévia: repete o trecho [from, to) com fade de entrada;
+   * `stop()` faz fade de saída. `to` omitido = até o fim do arquivo.
+   */
+  playLoop(buffer: AudioBuffer, from = 0, to = buffer.duration, fade = 0.6): { stop(): void } {
+    const t = this.ctx.currentTime;
+    const g = this.ctx.createGain();
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(1, t + fade);
+    g.connect(this.music);
+    const src = this.ctx.createBufferSource();
+    src.buffer = buffer;
+    src.loop = true;
+    src.loopStart = Math.max(0, Math.min(from, buffer.duration - 1));
+    src.loopEnd = Math.min(to, buffer.duration);
+    src.connect(g);
+    src.start(t, src.loopStart);
+    let stopped = false;
+    return {
+      stop: () => {
+        if (stopped) return;
+        stopped = true;
+        const now = this.ctx.currentTime;
+        g.gain.cancelScheduledValues(now);
+        g.gain.setValueAtTime(g.gain.value, now);
+        g.gain.linearRampToValueAtTime(0, now + fade / 2);
+        src.stop(now + fade / 2 + 0.05);
+        src.onended = () => g.disconnect();
+      },
+    };
+  }
+
   /** Toca um efeito agora ou no contextTime `at`. Devolve o nó, para quem quiser parar antes. */
   playSfx(buffer: AudioBuffer, at = 0, gain = 1): AudioBufferSourceNode {
     const src = this.ctx.createBufferSource();
