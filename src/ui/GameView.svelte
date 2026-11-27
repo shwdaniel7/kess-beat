@@ -15,6 +15,10 @@
   import type { Rank } from '$core/judge/score';
   import { Playfield } from '$render/playfield';
   import type { GameRenderer } from '$render/types';
+  // PROTÓTIPO (descartável): gameplay da Nijika (bateria)
+  import { toDrumChart } from '$render/proto-nijika/drumChart';
+  import { VARIANTS } from '$render/proto-nijika/variants';
+  import PrototypeSwitcher from '$ui/PrototypeSwitcher.svelte';
 
   let {
     songId,
@@ -63,6 +67,14 @@
   /** onde os modos 3D criam o próprio canvas */
   let modeHost: HTMLDivElement;
   let view: GameRenderer | null = null;
+
+  // PROTÓTIPO: Nijika em dev toca bateria (lanes D F J K + bumbo no Espaço; sem Fever)
+  const protoOn = import.meta.env.DEV && settings.character === 'nijika';
+  const PROTO_KEYS = Object.keys(VARIANTS) as (keyof typeof VARIANTS)[];
+  const PROTO_LABELS = Object.fromEntries(PROTO_KEYS.map((k) => [k, VARIANTS[k].label]));
+  const variant = ((v) => (PROTO_KEYS.includes(v as never) ? (v as keyof typeof VARIANTS) : 'A'))(
+    new URLSearchParams(location.search).get('variant'),
+  );
 
   function control(k: ControlKey) {
     if (k === 'fever') {
@@ -124,7 +136,7 @@
         ]);
         if (disposed) return;
 
-        const compiled = compileChart(chart);
+        const compiled = compileChart(protoOn ? toDrumChart(chart) : chart);
         const cutinTex = await Assets.load<Texture>('/assets/fx/kita-fever.webp').catch(
           () => undefined,
         );
@@ -171,10 +183,23 @@
           phase = 'failed';
           keyboard?.detach();
         };
-        keyboard = new KeyboardInput(settings.keybinds, control);
+        keyboard = new KeyboardInput(
+          protoOn ? [...settings.keybinds, 'Space'] : settings.keybinds,
+          control,
+        );
         const keyLabels = settings.keybinds.map((k) => k.replace(/^Key|^Digit/, ''));
         let pf: GameRenderer;
-        if (character.id === 'bocchi' && settings.bocchi3d) {
+        if (protoOn) {
+          app.stage.visible = false;
+          pf = new VARIANTS[variant](modeHost, compiled, {
+            scrollTimeMs: settings.scrollTimeMs,
+            keyLabels,
+            band: CHARACTERS.filter((c) => c.id !== 'nijika').map((c) => ({
+              id: c.id,
+              sprite: c.sprite,
+            })),
+          });
+        } else if (character.id === 'bocchi' && settings.bocchi3d) {
           // modo da Bocchi: Three.js só é baixado quando ela joga
           const { BocchiStage } = await import('$render/modes/bocchi/stage');
           if (disposed) return;
@@ -279,6 +304,14 @@
   <div class="backdrop"></div>
   <div class="stage" bind:this={host}><canvas bind:this={canvas}></canvas></div>
   <div class="stage" bind:this={modeHost}></div>
+  {#if protoOn}
+    <PrototypeSwitcher
+      variants={PROTO_KEYS}
+      labels={PROTO_LABELS}
+      current={variant}
+      onChange={onRetry}
+    />
+  {/if}
 
   {#if phase === 'playing' || phase === 'paused'}
     <div class="hud">
