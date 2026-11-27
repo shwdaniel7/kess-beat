@@ -59,7 +59,7 @@ export class GameSession {
 
   // autoplay: próximo índice de nota e solturas pendentes
   private autoIdx = 0;
-  private readonly autoReleases: { lane: number; time: number }[] = [];
+  private readonly autoKeys: { lane: number; time: number; down: boolean }[] = [];
   // assist tick: próximo índice agendado
   private tickIdx = 0;
 
@@ -178,6 +178,8 @@ export class GameSession {
       const { keepCombo } = this.rules.judge(ev.judgement, ev.time);
       this.score.add(ev.judgement, keepCombo);
       if (ev.offset !== null) this.offsets.add(ev.offset);
+      if (ev.part === 'bend' && ev.judgement !== 'miss' && this.settings.hitSound)
+        this.audio.playSfx(this.sfx.bend, 0, 0.8);
     }
 
     if (this.settings.assistTick) this.scheduleTicks();
@@ -206,19 +208,39 @@ export class GameSession {
     this.onFail?.(reason);
   }
 
+  /** Toca como um jogador perfeito, na ordem do tempo (inclusive slides e bends). */
   private runAutoplay(t: number) {
     const notes = this.chart.notes;
-    // solturas pendentes primeiro (em ordem de tempo)
-    this.autoReleases.sort((a, b) => a.time - b.time);
-    while (this.autoReleases.length && this.autoReleases[0]!.time <= t) {
-      const r = this.autoReleases.shift()!;
-      this.judge.release(r.lane, r.time);
-    }
-    while (this.autoIdx < notes.length && notes[this.autoIdx]!.time <= t) {
+    const keys = this.autoKeys;
+    for (;;) {
+      keys.sort((a, b) => a.time - b.time);
+      const head = notes[this.autoIdx];
+      const nextKey = keys[0];
+      const headDue = head && head.time <= t;
+      const keyDue = nextKey && nextKey.time <= t;
+      if (!headDue && !keyDue) break;
+      if (keyDue && (!headDue || nextKey.time < head.time)) {
+        keys.shift();
+        if (nextKey.down) this.judge.press(nextKey.lane, nextKey.time);
+        else this.judge.release(nextKey.lane, nextKey.time);
+        continue;
+      }
       const n = notes[this.autoIdx++]!;
       this.judge.press(n.lane, n.time);
       if (this.settings.hitSound) this.audio.playSfx(this.sfx.hit);
-      this.autoReleases.push({ lane: n.lane, time: n.isHold ? n.end : n.time + 0.04 });
+      const endLane = n.slideTo ?? n.lane;
+      if (n.slideTo !== null) {
+        keys.push({ lane: n.slideTo, time: n.end - 0.08, down: true });
+        keys.push({ lane: n.lane, time: n.end - 0.06, down: false });
+      }
+      if (n.bendTime !== null) {
+        const nb = n.lane + 1 < this.chart.lanes ? n.lane + 1 : n.lane - 1;
+        keys.push(
+          { lane: nb, time: n.bendTime, down: true },
+          { lane: nb, time: n.bendTime + 0.04, down: false },
+        );
+      }
+      keys.push({ lane: endLane, time: n.isHold ? n.end : n.time + 0.04, down: false });
     }
   }
 

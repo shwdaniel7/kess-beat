@@ -1,7 +1,6 @@
 <script lang="ts">
   import { SONGS, chartsFor } from '$content/songs';
-  import { CHARACTERS, characterById, cssColor } from '$content/characters';
-  import { getAudio } from '$core/audio/engine';
+  import { CHARACTERS, characterById, cssColor, playVoice } from '$content/characters';
   import type { Settings } from '$core/settings';
 
   let {
@@ -9,11 +8,13 @@
     onPlay,
     onCalibrate,
     onEdit,
+    onBack,
   }: {
     settings: Settings;
     onPlay: (song: string, chart: string) => void;
     onCalibrate: () => void;
     onEdit: (song: string, chart: string) => void;
+    onBack: () => void;
   } = $props();
 
   let selSong = $state(SONGS[0]!.id);
@@ -37,23 +38,15 @@
       return;
     }
     if (e.code === 'Enter' && selChart) onPlay(selSong, selChart);
+    else if (e.code === 'Escape') onBack();
   }
 
   const keyLabel = (code: string) => code.replace(/^Key|^Digit/, '');
   const char = $derived(characterById(settings.character));
 
-  // só uma fala por vez: a nova corta a anterior, e cliques rápidos só tocam a última
-  let voice: AudioBufferSourceNode | null = null;
-  let voiceReq = 0;
-  async function pickChar(id: string) {
+  function pickChar(id: string) {
     settings.character = id;
-    const req = ++voiceReq;
-    const audio = getAudio();
-    voice?.stop();
-    voice = null;
-    await audio.unlock();
-    const buf = await audio.load(characterById(id).voice).catch(() => null);
-    if (buf && req === voiceReq) voice = audio.playSfx(buf);
+    void playVoice(id);
   }
 </script>
 
@@ -62,7 +55,9 @@
 <div class="lab" style={`--theme: ${cssColor(char.color)}`}>
   <header>
     <h1>KESSOKU BEAT <span>2.0</span></h1>
-    <p>Laboratório da engine · Fase 2</p>
+    <p>
+      Laboratório e opções · <button class="key" onclick={onBack}>← Voltar à seleção (Esc)</button>
+    </p>
   </header>
 
   <section class="chars">
@@ -159,6 +154,9 @@
         <label><input type="checkbox" bind:checked={settings.showDebug} /> Painel de debug</label>
         <label>
           <input type="checkbox" bind:checked={settings.perspective} /> Pista em perspectiva
+        </label>
+        <label>
+          <input type="checkbox" bind:checked={settings.bocchi3d} /> Bocchi no palco 3D
         </label>
       </div>
       <div class="keys">

@@ -56,6 +56,8 @@ interface NoteGfx {
   glow: Sprite;
   body: Sprite | null;
   core: Sprite | null;
+  /** marca do bend */
+  mark?: Sprite;
 }
 
 interface Particle {
@@ -537,7 +539,15 @@ export class Playfield {
     const color = this.opts.laneColors[n.lane] ?? 0xffffff;
     const dim = s === NoteState.Missed || s === NoteState.HoldDropped;
     const holding = s === NoteState.Holding;
-    const cx = this.laneX(n.lane) + this.laneW / 2;
+    // x ao longo da nota: num slide desliza da lane de origem até a de destino
+    const xAt = (tau: number) => {
+      const xa = this.laneX(n.lane) + this.laneW / 2;
+      if (n.slideTo === null || n.end <= n.time) return xa;
+      const p = Math.min(1, Math.max(0, (tau - n.time) / (n.end - n.time)));
+      return xa + (this.laneX(n.slideTo) + this.laneW / 2 - xa) * p;
+    };
+    const headTau = holding ? time : n.time;
+    const cx = xAt(headTau);
     const headY = holding ? this.receptorY : this.yAt(n.time, time);
 
     gfx.head.position.set(cx, headY);
@@ -548,20 +558,42 @@ export class Playfield {
     gfx.head.visible = s !== NoteState.HoldDropped;
 
     if (gfx.body && gfx.core) {
+      // corpo como faixa saindo da cabeça até o fim (girada nos slides)
+      const endX = xAt(n.end);
       const endY = this.yAt(n.end, time);
-      const len = Math.max(0, headY - endY);
-      const bw = (this.laneW - 12) * 0.6;
-      gfx.body.position.set(cx - bw / 2, endY);
-      gfx.body.width = bw;
-      gfx.body.height = len;
+      const dx = endX - cx;
+      const dy = endY - headY;
+      const len = Math.hypot(dx, dy);
+      const rot = Math.atan2(dx, -dy);
+      const bw = (this.laneW - 12) * (n.slideTo !== null ? 0.75 : 0.6);
+      for (const [sp, w] of [
+        [gfx.body, bw],
+        [gfx.core, 4],
+      ] as const) {
+        sp.anchor.set(0.5, 1);
+        sp.position.set(cx, headY);
+        sp.rotation = rot;
+        sp.width = w;
+        sp.height = len;
+      }
       gfx.body.tint = dim ? 0x444444 : color;
       gfx.body.alpha = dim ? 0.25 : holding ? 0.55 : 0.32;
-      gfx.core.position.set(cx - 2, endY);
-      gfx.core.width = 4;
-      gfx.core.height = len;
       gfx.core.tint = color;
       // segurando: o núcleo pulsa
       gfx.core.alpha = dim ? 0 : holding ? 0.75 + 0.25 * Math.sin(time * 30) : 0.55;
+    }
+
+    if (n.bendTime !== null) {
+      // marca do bend: losango dourado no ponto em que se aperta a lane vizinha
+      if (!gfx.mark) gfx.mark = new Sprite(Texture.WHITE);
+      if (!gfx.mark.parent) this.noteLayer.addChild(gfx.mark);
+      const m = gfx.mark;
+      m.anchor.set(0.5);
+      m.rotation = Math.PI / 4;
+      m.width = m.height = this.laneW * 0.22;
+      m.tint = 0xffd84d;
+      m.position.set(xAt(n.bendTime), this.yAt(n.bendTime, time));
+      m.visible = !dim && time < n.bendTime + 0.1;
     }
   }
 
@@ -570,6 +602,7 @@ export class Playfield {
     if (!gfx) return;
     this.live.delete(id);
     gfx.head.removeFromParent();
+    gfx.mark?.removeFromParent();
     if (gfx.body && gfx.core) {
       gfx.body.removeFromParent();
       gfx.core.removeFromParent();
@@ -768,7 +801,10 @@ export class Playfield {
     this.app.renderer.off('resize', this.layout);
     this.track.destroy({ children: true });
     this.root.destroy({ children: true });
-    for (const g of this.notePool) g.head.destroy({ children: true });
+    for (const g of this.notePool) {
+      g.head.destroy({ children: true });
+      g.mark?.destroy();
+    }
     for (const h of this.holdPool) {
       h.body.destroy();
       h.core.destroy();

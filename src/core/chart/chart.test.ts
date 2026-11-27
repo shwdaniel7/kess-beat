@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { compileChart } from './compile';
+import { densestWindow, soloWindows } from './sections';
 import type { ChartV2 } from './types';
 import { ChartError, validateChart } from './validate';
 
@@ -44,6 +45,24 @@ describe('validateChart', () => {
     const c = base();
     c.notes.push({ beat: 5, lane: 4 });
     expect(() => validateChart(c)).toThrow(/lane inválida/);
+  });
+});
+
+describe('soloWindows', () => {
+  it('usa a seção marcada, em segundos', () => {
+    const c = base();
+    c.sections = [{ kind: 'solo', beat: 2, endBeat: 6 }];
+    expect(soloWindows(compileChart(validateChart(c)))).toEqual([{ start: 1.5, end: 3.5 }]);
+  });
+
+  it('sem marcação, pega o trecho mais denso', () => {
+    expect(densestWindow([0, 5, 5.1, 5.2, 9], 1)).toEqual({ start: 5, end: 6 });
+  });
+
+  it('rejeita seção inválida', () => {
+    const c = base();
+    c.sections = [{ kind: 'solo', beat: 4, endBeat: 2 }];
+    expect(() => validateChart(c)).toThrow(/sections/);
   });
 });
 

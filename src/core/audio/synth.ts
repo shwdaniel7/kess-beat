@@ -7,6 +7,8 @@ export interface SynthSfx {
   tick: AudioBuffer;
   tickAccent: AudioBuffer;
   miss: AudioBuffer;
+  /** corda esticada (bend acertado) */
+  bend: AudioBuffer;
 }
 
 function buffer(ctx: BaseAudioContext, seconds: number, fill: (t: number, i: number) => number) {
@@ -50,10 +52,23 @@ export function createSynthSfx(ctx: BaseAudioContext): SynthSfx {
     );
   });
 
+  // bend: nota de guitarra com drive subindo 1 tom (2 semitons) em 120 ms
+  let phase = 0;
+  const sr = ctx.sampleRate;
+  const bend = buffer(ctx, 0.55, (t) => {
+    const f = 330 * Math.pow(2, Math.min(1, t / 0.12) * (2 / 12));
+    phase += (2 * Math.PI * f) / sr;
+    let v = 0;
+    for (let h = 1; h <= 5; h++) v += Math.sin(phase * h) / h; // timbre de corda
+    const env = Math.min(1, t / 0.004) * Math.exp(-t * 4);
+    return 0.32 * Math.tanh(2.2 * v) * env; // tanh = distorção leve
+  });
+
   return {
     hit,
     tick: tone(1800, 90, 0.45),
     tickAccent: tone(2600, 80, 0.6),
     miss,
+    bend,
   };
 }

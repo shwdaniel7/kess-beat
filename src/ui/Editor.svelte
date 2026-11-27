@@ -82,6 +82,29 @@
     pf?.setChart(compiled);
   }
 
+  // solo: S no início, S no fim (substitui o anterior); Shift+S apaga
+  let soloStart = $state<number | null>(null);
+  function markSolo(clear: boolean) {
+    if (clear) {
+      delete chart.sections;
+      soloStart = null;
+      dirty = true;
+      return flash('Solo removido (o jogo usa o trecho mais denso)');
+    }
+    const b = Math.max(0, snap(beatAt(time))); // antes do beat 0 conta como 0
+    if (soloStart === null) {
+      soloStart = b;
+      return flash(`Início do solo no beat ${b} — aperte S de novo no fim`);
+    }
+    const [beat, endBeat] = [Math.min(soloStart, b), Math.max(soloStart, b)];
+    soloStart = null;
+    if (endBeat <= beat) return flash('O solo precisa ter duração');
+    chart.sections = [{ kind: 'solo', beat, endBeat }];
+    dirty = true;
+    flash(`Solo: beat ${beat} → ${endBeat}`);
+  }
+  const soloInfo = $derived(chart.sections?.[0]);
+
   function undo() {
     const prev = history.pop();
     if (!prev) return;
@@ -101,13 +124,45 @@
     edit((notes) => {
       const inLane = notes.filter((n) => n.lane === hit.lane);
       const under = inLane.find((n) => b >= n.beat - EPS && b <= n.beat + (n.length ?? 0) + EPS);
-      if (e.shiftKey) {
+      if (e.ctrlKey || e.metaKey) {
+        // Ctrl+clique: a nota mais recente de outra lane vira slide terminando aqui
+        const head = notes
+          .filter((n) => n.lane !== hit.lane && n.beat < b - EPS)
+          .sort((x, y) => x.beat - y.beat)
+          .at(-1);
+        if (head) {
+          head.length = b - head.beat;
+          head.slideTo = hit.lane;
+          if (head.bend !== undefined && head.bend >= head.length) delete head.bend;
+        }
+      } else if (e.shiftKey) {
         // Shift+clique: estica (ou encurta) o hold da última nota antes deste ponto
         const head = inLane.filter((n) => n.beat < b - EPS).at(-1);
-        if (head) head.length = b - head.beat;
+        if (head) {
+          head.length = b - head.beat;
+          if (head.bend !== undefined && head.bend >= head.length) delete head.bend;
+        }
       } else if (under) notes.splice(notes.indexOf(under), 1);
       else notes.push({ beat: b, lane: hit.lane });
     });
+  }
+
+  /** B: põe/tira um bend no hold que está passando pela posição atual */
+  function toggleBend() {
+    const cb = snap(beatAt(time));
+    const EPS = 1e-6;
+    let changed = false;
+    edit((notes) => {
+      const h = notes
+        .filter((n) => (n.length ?? 0) > 0 && cb > n.beat + EPS && cb < n.beat + n.length! - EPS)
+        .sort((x, y) => x.beat - y.beat)
+        .at(-1);
+      if (!h) return;
+      if (h.bend !== undefined) delete h.bend;
+      else h.bend = cb - h.beat;
+      changed = true;
+    });
+    if (!changed) flash('Posicione o cursor no meio de um hold para pôr o bend');
   }
 
   function seek(deltaSteps: number) {
@@ -154,7 +209,14 @@
       const res = await fetch('/__save-chart', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ key: chartKey, chart }),
+        // marcado como editado: o gerador automático não sobrescreve mais este arquivo
+        body: JSON.stringify({
+          key: chartKey,
+          chart: {
+            ...chart,
+            meta: { ...chart.meta, editedAt: new Date().toISOString().slice(0, 10) },
+          },
+        }),
       });
       if (!res.ok) throw new Error(await res.text());
       overrideChart(songId, chartKey, $state.snapshot(chart) as ChartV2);
@@ -186,6 +248,8 @@
     if (e.code === 'PageUp') return void (e.preventDefault(), seek(div * 4));
     if (e.code === 'PageDown') return void (e.preventDefault(), seek(-div * 4));
     if (e.code === 'KeyT') return playtest();
+    if (e.code === 'KeyS') return markSolo(e.shiftKey);
+    if (e.code === 'KeyB') return toggleBend();
     if (e.code === 'Escape') return exit();
   }
 
@@ -250,14 +314,22 @@
     <button onclick={save} class:dirty>Salvar (Ctrl+S)</button>
     <button onclick={undo}>Desfazer (Ctrl+Z)</button>
     <button onclick={exit}>Voltar (Esc)</button>
-    <span class="info">{time.toFixed(2)} s · beat {beatLabel} · {chart.notes.length} notas</span>
+    <span class="info">
+      {time.toFixed(2)} s · beat {beatLabel} · {chart.notes.length} notas ·
+      {soloInfo
+        ? `solo ${soloInfo.beat}→${soloInfo.endBeat}`
+        : soloStart !== null
+          ? `solo desde ${soloStart}…`
+          : 'sem solo (S marca)'}
+    </span>
   </div>
   <div class="stage" bind:this={host} onwheel={onWheel}>
     <canvas bind:this={canvas} onpointerdown={onPointer}></canvas>
   </div>
   <p class="help">
     Clique: põe/tira nota · Shift+clique: hold da nota anterior até aqui · Roda/↑↓: anda na grade ·
-    PgUp/PgDn: 1 compasso
+    PgUp/PgDn: 1 compasso · Ctrl+clique: slide até aqui · B: bend no hold sob o cursor · S:
+    início/fim do solo (Shift+S apaga)
   </p>
   {#if msg}<div class="msg">{msg}</div>{/if}
 </div>

@@ -145,5 +145,5 @@
 {"beat":257,"lane":1},
 {"beat":258.5,"lane":1},
 {"beat":260,"lane":2},
-{"beat":263,"lane":2},
-{"beat":267,"lane":0}],"meta":{"source":"autochart","generatedAt":"2026-11-24"}}
+{"beat":263,"lane":2,"length":3.5},
+{"beat":267,"lane":0}],"meta":{"source":"autochart","generatedAt":"2026-11-27"}}

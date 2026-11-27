@@ -11,6 +11,8 @@ const tap = (time: number, lane = 0): CompiledNote => ({
   time,
   end: time,
   isHold: false,
+  slideTo: null,
+  bendTime: null,
 });
 const hold = (time: number, end: number, lane = 0): CompiledNote => ({
   ...tap(time, lane),
@@ -162,5 +164,59 @@ describe('OffsetStats', () => {
     [0.01, -0.01, 0.02, 0].forEach((x) => o.add(x));
     expect(o.meanMs).toBeCloseTo(5);
     expect(o.stdMs).toBeCloseTo(12.91, 1);
+  });
+});
+
+describe('Judge — notas de guitarra', () => {
+  const slide = (time: number, end: number, from: number, to: number) => ({
+    ...hold(time, end, from),
+    slideTo: to,
+  });
+  const bend = (time: number, end: number, at: number, lane = 1) => ({
+    ...hold(time, end, lane),
+    bendTime: at,
+  });
+
+  it('slide: apertar a lane de destino transfere o hold e completa', () => {
+    const j = mk([slide(1, 2, 0, 2)]);
+    j.press(0, 1);
+    j.press(2, 1.8); // passa para a corda de destino
+    j.release(0, 1.85); // soltar a de origem não quebra
+    j.advance(2);
+    expect(judges(j.drain())).toEqual(['head:kessoku', 'tail:perfect']);
+    expect(j.hasSlid(0)).toBe(true);
+  });
+
+  it('slide: sem passar para o destino, a cauda falha', () => {
+    const j = mk([slide(1, 2, 0, 2)]);
+    j.press(0, 1);
+    j.advance(2);
+    expect(judges(j.drain())).toEqual(['head:kessoku', 'tail:miss']);
+  });
+
+  it('bend: apertar a vizinha na marca é julgado; sem apertar é miss', () => {
+    const ok = mk([bend(1, 3, 2)]);
+    ok.press(1, 1);
+    ok.press(2, 2.02); // vizinha, 20 ms depois da marca
+    ok.advance(3);
+    expect(judges(ok.drain())).toEqual(['head:kessoku', 'bend:kessoku', 'tail:perfect']);
+
+    const miss = mk([bend(1, 3, 2)]);
+    miss.press(1, 1);
+    miss.advance(3);
+    expect(judges(miss.drain())).toEqual(['head:kessoku', 'bend:miss', 'tail:perfect']);
+  });
+
+  it('cabeça perdida resolve tudo (contagem de objetos fecha)', () => {
+    const j = mk([bend(1, 3, 2)]);
+    j.advance(4);
+    expect(judges(j.drain())).toEqual(['head:miss', 'tail:miss', 'bend:miss']);
+  });
+
+  it('lane não vizinha não conta como bend', () => {
+    const j = mk([bend(1, 3, 2, 0), tap(2, 3)]);
+    j.press(0, 1);
+    j.press(3, 2); // lane 3 não é vizinha da 0: vira a nota normal
+    expect(judges(j.drain())).toEqual(['head:kessoku', 'head:kessoku']);
   });
 });

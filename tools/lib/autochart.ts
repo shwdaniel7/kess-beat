@@ -1,4 +1,4 @@
-import type { ChartNote } from '../../src/core/chart/types.ts';
+﻿import type { ChartNote } from '../../src/core/chart/types.ts';
 import type { Peak } from './onset.ts';
 
 export interface AutoParams {
@@ -12,12 +12,48 @@ export interface AutoParams {
   offGrid: boolean;
   /** fração das notas que viram acorde (2 teclas) */
   chordRate: number;
+  /** notas antes de um silêncio viram hold; slides e bends só a partir de certa dificuldade */
+  holds: boolean;
+  /** respiro mínimo (beats) depois da nota para ela virar hold */
+  holdGap: number;
+  slides: boolean;
+  bends: boolean;
 }
 
 export const AUTO_DIFFICULTIES: Record<'easy' | 'normal' | 'hard', AutoParams> = {
-  easy: { nps: 1.7, minGapBeats: 1, maxDivision: 2, offGrid: false, chordRate: 0 },
-  normal: { nps: 3.1, minGapBeats: 0.5, maxDivision: 4, offGrid: true, chordRate: 0.03 },
-  hard: { nps: 4.8, minGapBeats: 0.25, maxDivision: 4, offGrid: true, chordRate: 0.07 },
+  easy: {
+    nps: 1.7,
+    minGapBeats: 1,
+    maxDivision: 2,
+    offGrid: false,
+    chordRate: 0,
+    holds: true,
+    holdGap: 4,
+    slides: false,
+    bends: false,
+  },
+  normal: {
+    nps: 3.1,
+    minGapBeats: 0.5,
+    maxDivision: 4,
+    offGrid: true,
+    chordRate: 0.03,
+    holds: true,
+    holdGap: 2.5,
+    slides: true,
+    bends: false,
+  },
+  hard: {
+    nps: 4.8,
+    minGapBeats: 0.25,
+    maxDivision: 4,
+    offGrid: true,
+    chordRate: 0.07,
+    holds: true,
+    holdGap: 1.5,
+    slides: true,
+    bends: true,
+  },
 };
 
 /** repetir a mesma lane mais rápido que isso vira "jack" difícil */
@@ -137,6 +173,45 @@ export function autochart(
       }
     }
   }
-  // shortcut: sem holds — detectar notas sustentadas no áudio é outro problema; o editor adiciona
-  return notes;
+  return p.holds ? addSustains(notes, p) : notes;
+}
+
+/**
+ * Notas seguidas de um respiro (≥ 2 beats sem nada) viram hold até perto da próxima.
+ * shortcut: usa o silêncio do chart, não a nota sustentada no áudio; trocar por detecção de
+ * sustain (envelope que não cai) se os holds parecerem fora da música.
+ * Alguns holds viram slide (terminam na lane da próxima nota) ou ganham bend no meio.
+ */
+export function addSustains(notes: ChartNote[], p: AutoParams): ChartNote[] {
+  const sorted = [...notes].sort((a, b) => a.beat - b.beat || a.lane - b.lane);
+  const beats = [...new Set(sorted.map((n) => n.beat))];
+  const nextBeat = new Map(beats.map((b, i) => [b, beats[i + 1] ?? Infinity]));
+  let count = 0;
+  for (let i = 0; i < sorted.length; i++) {
+    const n = sorted[i]!;
+    const chord = sorted.some((m) => m !== n && m.beat === n.beat);
+    const next = nextBeat.get(n.beat)!;
+    const gap = next - n.beat;
+    if (chord || gap < p.holdGap || !Number.isFinite(gap)) continue;
+    const length = Math.min(4, Math.floor((gap - 0.5) * 2) / 2);
+    if (length < 1) continue;
+    n.length = length;
+    count++;
+    const end = n.beat + length;
+    const follower = sorted.find((m) => m.beat === next);
+    // slide: termina na lane da próxima nota, se ela estiver livre durante o hold
+    const target = follower?.lane;
+    const laneFree = (l: number) =>
+      !sorted.some((m) => m.lane === l && m.beat > n.beat && m.beat <= end + 0.25);
+    if (
+      p.slides &&
+      count % 2 === 0 &&
+      target !== undefined &&
+      target !== n.lane &&
+      laneFree(target)
+    )
+      n.slideTo = target;
+    else if (p.bends && count % 2 === 1) n.bend = Math.round(length * 2) / 4; // no meio do hold, na grade de 1/4
+  }
+  return sorted;
 }

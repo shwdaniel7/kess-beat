@@ -49,8 +49,28 @@ export function validateChart(raw: unknown): ChartV2 {
         p.push(`notes[${i}]: lane inválida (${String(n.lane)})`);
       if (n.length !== undefined && (!isNum(n.length) || n.length < 0))
         p.push(`notes[${i}]: length inválido`);
+      const len = isNum(n.length) ? n.length : 0;
+      if (n.slideTo !== undefined) {
+        const t = n.slideTo;
+        if (!isNum(t) || !Number.isInteger(t) || t < 0 || t >= laneCount || t === n.lane)
+          p.push(`notes[${i}]: slideTo inválido (outra lane da pista)`);
+        if (len <= 0) p.push(`notes[${i}]: slide precisa de length`);
+      }
+      if (n.bend !== undefined && (!isNum(n.bend) || n.bend <= 0 || n.bend >= len))
+        p.push(`notes[${i}]: bend deve cair dentro do hold`);
     });
     if (p.length === 0) p.push(...findOverlaps(raw.notes as ChartV2['notes']));
+  }
+
+  if (raw.sections !== undefined) {
+    if (!Array.isArray(raw.sections)) p.push('sections deve ser array');
+    else
+      raw.sections.forEach((s, i) => {
+        if (!isObj(s) || s.kind !== 'solo')
+          return void p.push(`sections[${i}]: kind deve ser "solo"`);
+        if (!isNum(s.beat) || !isNum(s.endBeat) || s.beat < 0 || s.endBeat <= s.beat)
+          p.push(`sections[${i}]: beat/endBeat inválidos`);
+      });
   }
 
   if (p.length) throw new ChartError(p);

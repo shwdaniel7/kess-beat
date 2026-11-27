@@ -6,7 +6,9 @@
  */
 import { AUTO_DIFFICULTIES, autochart } from './lib/autochart.ts';
 import { findPeaks } from './lib/onset.ts';
-import { SONG_DEFS, analyzeSong, writeChart, writeIndex } from './lib/songs.ts';
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { ROOT, SONG_DEFS, analyzeSong, writeChart, writeIndex } from './lib/songs.ts';
 
 const only = process.argv.slice(2);
 const LEVEL = { easy: 3, normal: 6, hard: 9 };
@@ -25,6 +27,12 @@ for (const song of SONG_DEFS.filter((s) => !only.length || only.includes(s.id)))
     keyof typeof LEVEL,
     typeof AUTO_DIFFICULTIES.easy,
   ][]) {
+    // charts salvos no editor (meta.editedAt) são do usuário: nunca sobrescrever
+    const existing = join(ROOT, 'src/content/charts', song.id, `${key}.json`);
+    if (existsSync(existing) && JSON.parse(readFileSync(existing, 'utf8')).meta?.editedAt) {
+      console.log(`  - ${key.padEnd(6)} editado à mão, mantido`);
+      continue;
+    }
     // grade instável (tempo variável): segue os ataques mesmo fora dela
     const notes = autochart(peaks, a.bpm, beatZero, {
       ...p,

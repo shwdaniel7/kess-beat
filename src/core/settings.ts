@@ -18,6 +18,8 @@ export interface Settings {
   character: string;
   /** pista inclinada (estrada de palco) */
   perspective: boolean;
+  /** Bocchi joga no palco 3D; desligado = pista 2D (máquinas fracas) */
+  bocchi3d: boolean;
   showDebug: boolean;
 }
 
@@ -34,6 +36,7 @@ export const DEFAULT_SETTINGS: Settings = {
   suddenDeath: false,
   character: 'bocchi',
   perspective: false,
+  bocchi3d: true,
   showDebug: true,
 };
 

@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { validateChart } from '../../src/core/chart/validate.ts';
-import { AUTO_DIFFICULTIES, autochart } from './autochart.ts';
+import { AUTO_DIFFICULTIES, addSustains, autochart } from './autochart.ts';
 import type { Peak } from './onset.ts';
 
 // 60 s de semicolcheias a 120 BPM; tempos fortes mais altos, timbre variando
@@ -37,6 +37,30 @@ it('autochart respeita densidade, espaçamento, jacks e gera chart válido', () 
       notes,
     });
   }
+  // holds/slides/bends gerados só onde há respiro e sempre válidos
+  const sus = addSustains(
+    [
+      { beat: 0, lane: 0 },
+      { beat: 4, lane: 2 },
+      { beat: 8, lane: 1 },
+      { beat: 12, lane: 3 },
+      { beat: 16, lane: 0 },
+    ],
+    AUTO_DIFFICULTIES.hard,
+  );
+  expect(sus.filter((n) => n.length).length).toBe(4);
+  expect(sus.some((n) => n.slideTo !== undefined)).toBe(true);
+  expect(sus.some((n) => n.bend !== undefined)).toBe(true);
+  validateChart({
+    format: 'kessoku-chart',
+    version: 2,
+    song: 't',
+    difficulty: { name: 'x', level: 1 },
+    lanes: 4,
+    offsetMs: 0,
+    timing: [{ beat: 0, bpm: 120 }],
+    notes: sus,
+  });
   // easy só usa colcheias ou tempos
   expect(
     autochart(peaks, 120, 0.1, AUTO_DIFFICULTIES.easy).every((n) => Number.isInteger(n.beat * 2)),

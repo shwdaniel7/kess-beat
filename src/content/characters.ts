@@ -1,3 +1,4 @@
+import { getAudio } from '$core/audio/engine';
 import { NO_BUFFS, type Buffs } from '$core/game/rules';
 
 export interface Character {
@@ -47,8 +48,8 @@ export const CHARACTERS: Character[] = [
     name: 'Ryo Yamada',
     role: 'Baixo',
     color: 0x3a8fd9,
-    perk: '+10% de bônus em todo acerto',
-    buffs: { ...NO_BUFFS, bonusRate: 0.1 },
+    perk: '+5% de bônus em todo acerto',
+    buffs: { ...NO_BUFFS, bonusRate: 0.05 },
   }),
   char({
     id: 'kita',
@@ -63,3 +64,16 @@ export const CHARACTERS: Character[] = [
 export const characterById = (id: string) => CHARACTERS.find((c) => c.id === id) ?? CHARACTERS[0]!;
 
 export const cssColor = (c: number) => `#${c.toString(16).padStart(6, '0')}`;
+
+// só uma fala por vez: a nova corta a anterior, e trocas rápidas só tocam a última
+let voice: AudioBufferSourceNode | null = null;
+let voiceReq = 0;
+export async function playVoice(id: string): Promise<void> {
+  const req = ++voiceReq;
+  const audio = getAudio();
+  voice?.stop();
+  voice = null;
+  await audio.unlock();
+  const buf = await audio.load(characterById(id).voice).catch(() => null);
+  if (buf && req === voiceReq) voice = audio.playSfx(buf);
+}

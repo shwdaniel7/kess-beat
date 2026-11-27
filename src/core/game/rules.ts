@@ -29,12 +29,18 @@ const HP_DELTA: Record<Judgement, number> = {
   miss: -10,
 };
 const FEVER_DELTA: Record<Judgement, number> = {
-  kessoku: 2,
-  perfect: 2,
-  great: 1,
-  good: 0.5,
+  kessoku: 1,
+  perfect: 1,
+  great: 0.5,
+  good: 0.25,
   miss: -10,
 };
+/**
+ * No Fever cada acerto rende +25% do seu valor em bônus. Com a barra enchendo a ~100
+ * acertos, uma partida perfeita fica com ~7–13% de bônus para qualquer personagem
+ * (ver o teste de equilíbrio em rules.test.ts).
+ */
+export const FEVER_BONUS = 0.25;
 /** score de accuracy (900k) dividido pelos objetos: base do bônus por acerto */
 const ACC_PART = 900_000;
 
@@ -93,7 +99,8 @@ export class GameRules {
         return { keepCombo: true };
       }
     } else {
-      this.bonus += this.hitValue * ACC_WEIGHT[j] * ((fever ? 1 : 0) + this.buffs.bonusRate);
+      this.bonus +=
+        this.hitValue * ACC_WEIGHT[j] * ((fever ? FEVER_BONUS : 0) + this.buffs.bonusRate);
     }
 
     this.hp = Math.min(100, this.hp + HP_DELTA[j]);

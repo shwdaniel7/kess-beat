@@ -1,22 +1,30 @@
 <script lang="ts">
+  import Title from '$ui/Title.svelte';
+  import SongSelect from '$ui/SongSelect.svelte';
   import Lab from '$ui/Lab.svelte';
   import GameView from '$ui/GameView.svelte';
   import Calibrate from '$ui/Calibrate.svelte';
   import Editor from '$ui/Editor.svelte';
-  import { loadChart } from '$content/songs';
+  import { SONGS, loadChart } from '$content/songs';
   import type { ChartV2 } from '$core/chart/types';
   import { TimingMap } from '$core/chart/timing';
   import { loadSettings, saveSettings, type Settings } from '$core/settings';
   import { getAudio } from '$core/audio/engine';
 
   type Screen =
+    | { name: 'title' }
+    | { name: 'select' }
     | { name: 'lab' }
     | { name: 'calibrate' }
     | { name: 'editor' }
     | { name: 'game'; song: string; chart: string; runId: number; data?: ChartV2 };
 
   let settings = $state<Settings>(loadSettings());
-  let screen = $state<Screen>({ name: 'lab' });
+  let screen = $state<Screen>({ name: 'title' });
+  /** para onde o jogo volta ao sair */
+  let home = $state<'select' | 'lab'>('select');
+  /** última música/dificuldade escolhida na seleção */
+  let pick = $state({ song: SONGS[0]!.id, chart: 'easy' });
   /** cópia de trabalho do editor; sobrevive ao playtest */
   let editing = $state<{ song: string; key: string; chart: ChartV2; time: number } | null>(null);
   let runId = 0;
@@ -47,15 +55,32 @@
 
   const back = () =>
     (screen =
-      editing && screen.name === 'game' && screen.data ? { name: 'editor' } : { name: 'lab' });
+      editing && screen.name === 'game' && screen.data ? { name: 'editor' } : { name: home });
+  const toLab = () => ((home = 'lab'), (screen = { name: 'lab' }));
 </script>
 
-{#if screen.name === 'lab'}
+{#if screen.name === 'title'}
+  <Title
+    character={settings.character}
+    onStart={() => ((home = 'select'), (screen = { name: 'select' }))}
+    onLab={toLab}
+  />
+{:else if screen.name === 'select'}
+  <SongSelect
+    bind:settings
+    bind:song={pick.song}
+    bind:chart={pick.chart}
+    onPlay={play}
+    onBack={() => (screen = { name: 'title' })}
+    onLab={toLab}
+  />
+{:else if screen.name === 'lab'}
   <Lab
     bind:settings
     onPlay={play}
     onEdit={edit}
     onCalibrate={() => (screen = { name: 'calibrate' })}
+    onBack={() => ((home = 'select'), (screen = { name: 'select' }))}
   />
 {:else if screen.name === 'calibrate'}
   <Calibrate bind:settings onExit={() => (screen = { name: 'lab' })} />

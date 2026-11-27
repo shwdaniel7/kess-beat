@@ -2,7 +2,7 @@
   import { onMount } from 'svelte';
   import { Application, Assets, type Texture } from 'pixi.js';
   import { SONGS, loadChart } from '$content/songs';
-  import { characterById, cssColor } from '$content/characters';
+  import { CHARACTERS, characterById, cssColor } from '$content/characters';
   import { getAudio } from '$core/audio/engine';
   import { createSynthSfx, type SynthSfx } from '$core/audio/synth';
   import { compileChart } from '$core/chart/compile';
@@ -11,7 +11,10 @@
   import { KeyboardInput, type ControlKey } from '$core/input/keyboard';
   import { DEFAULT_WINDOWS } from '$core/judge/judge';
   import type { Settings } from '$core/settings';
+  import { saveRecord } from '$core/records';
+  import type { Rank } from '$core/judge/score';
   import { Playfield } from '$render/playfield';
+  import type { GameRenderer } from '$render/types';
 
   let {
     songId,
@@ -45,6 +48,7 @@
   });
   let dbg = $state({ fps: 0, time: 0, drift: 0, latency: 0, mean: 0, ur: 0, judged: 0, total: 0 });
   let result = $state<SessionResult | null>(null);
+  let newRecord = $state(false);
 
   const song = SONGS.find((s) => s.id === songId)!;
   const character = $derived(characterById(settings.character));
@@ -55,6 +59,10 @@
   let feverSfx: AudioBuffer | null = null;
 
   let sfxCache: SynthSfx | null = null;
+
+  /** onde os modos 3D criam o próprio canvas */
+  let modeHost: HTMLDivElement;
+  let view: GameRenderer | null = null;
 
   function control(k: ControlKey) {
     if (k === 'fever') {
@@ -96,7 +104,6 @@
   onMount(() => {
     let disposed = false;
     let app: Application | null = null;
-    let playfield: Playfield | null = null;
 
     const onVisibility = () => {
       if (document.hidden && phase === 'playing') pause();
@@ -145,6 +152,17 @@
         });
         session.onFinish = (r) => {
           result = r;
+          // recorde só de partida de verdade (sem autoplay, sem playtest do editor)
+          if (!r.autoplay && !chartData)
+            newRecord = saveRecord(songId, chartKey, {
+              score: r.score + r.bonus,
+              accuracy: r.accuracy,
+              rank: r.rank as Rank,
+              fullCombo: r.fullCombo,
+              allPerfect: r.allPerfect,
+              character: settings.character,
+              date: new Date().toISOString().slice(0, 10),
+            });
           phase = 'results';
           keyboard?.detach();
         };
@@ -154,14 +172,32 @@
           keyboard?.detach();
         };
         keyboard = new KeyboardInput(settings.keybinds, control);
-        playfield = new Playfield(app, compiled, {
-          scrollTimeMs: settings.scrollTimeMs,
-          goodWindow: DEFAULT_WINDOWS.good,
-          theme: character.color,
-          cutin: cutinTex,
-          perspective: settings.perspective,
-          keyLabels: settings.keybinds.map((k) => k.replace(/^Key|^Digit/, '')),
-        });
+        const keyLabels = settings.keybinds.map((k) => k.replace(/^Key|^Digit/, ''));
+        let pf: GameRenderer;
+        if (character.id === 'bocchi' && settings.bocchi3d) {
+          // modo da Bocchi: Three.js só é baixado quando ela joga
+          const { BocchiStage } = await import('$render/modes/bocchi/stage');
+          if (disposed) return;
+          app.stage.visible = false; // o Pixi fica só como relógio de frames
+          pf = new BocchiStage(modeHost, compiled, {
+            scrollTimeMs: settings.scrollTimeMs,
+            theme: character.color,
+            keyLabels,
+            band: CHARACTERS.filter((c) => c.id !== character.id).map((c) => ({
+              id: c.id,
+              sprite: c.sprite,
+            })),
+          });
+        } else
+          pf = new Playfield(app, compiled, {
+            scrollTimeMs: settings.scrollTimeMs,
+            goodWindow: DEFAULT_WINDOWS.good,
+            theme: character.color,
+            cutin: cutinTex,
+            perspective: settings.perspective,
+            keyLabels,
+          });
+        view = pf;
         dbg.total = compiled.judgeCount;
         dbg.latency = Math.round(audio.outputLatencyMs);
 
@@ -172,8 +208,8 @@
         let fpsN = 0;
         const s = session;
         const kb = keyboard;
-        const pf = playfield;
         app.ticker.add((tk) => {
+          pf.anxiety = 1 - s.rules.hp / 100;
           const info = s.frame(performance.now(), kb.drain());
           pf.combo = s.score.combo;
           pf.fever = s.rules.isFever(info.time);
@@ -229,7 +265,7 @@
       document.removeEventListener('visibilitychange', onVisibility);
       session?.stop();
       keyboard?.detach();
-      playfield?.destroy();
+      view?.destroy();
       app?.destroy({ removeView: false }, { children: true });
     };
   });
@@ -242,6 +278,7 @@
 <div class="game" style={`--bg: url(${character.bgBlur}); --theme: ${cssColor(character.color)}`}>
   <div class="backdrop"></div>
   <div class="stage" bind:this={host}><canvas bind:this={canvas}></canvas></div>
+  <div class="stage" bind:this={modeHost}></div>
 
   {#if phase === 'playing' || phase === 'paused'}
     <div class="hud">
@@ -251,9 +288,16 @@
       {#if settings.suddenDeath}<div class="auto">SUDDEN DEATH</div>{/if}
     </div>
     <div class="bars">
-      <div class="bar hp" class:low={hud.hp < 25}>
-        <i style={`width:${hud.hp}%`}></i><span>HP</span>
-      </div>
+      {#if character.id === 'bocchi'}
+        <!-- a Bocchi não tem HP: tem ansiedade (o mesmo valor, ao contrário) -->
+        <div class="bar anx" class:low={hud.hp < 25}>
+          <i style={`width:${100 - hud.hp}%`}></i><span>ANSIEDADE</span>
+        </div>
+      {:else}
+        <div class="bar hp" class:low={hud.hp < 25}>
+          <i style={`width:${hud.hp}%`}></i><span>HP</span>
+        </div>
+      {/if}
       <div class="bar fv" class:ready={hud.fever >= 100}>
         <i style={`width:${hud.feverOn ? 100 : hud.fever}%`}></i>
         <span>{hud.feverOn ? 'FEVER!' : hud.fever >= 100 ? 'ESPAÇO!' : 'FEVER'}</span>
@@ -333,6 +377,7 @@
             FULL COMBO
           </span>{/if}
         {#if result.autoplay}<span class="dim">AUTOPLAY</span>{/if}
+        {#if newRecord}<span>NOVO RECORDE!</span>{/if}
       </div>
       <table>
         <tbody>
@@ -426,6 +471,12 @@
   }
   .bar.low i {
     background: #ff4d6a;
+  }
+  .anx i {
+    background: linear-gradient(90deg, #9b6cff, #ff4d6a);
+  }
+  .anx.low i {
+    animation: pulse 0.3s infinite alternate;
   }
   .fv i {
     background: var(--theme);

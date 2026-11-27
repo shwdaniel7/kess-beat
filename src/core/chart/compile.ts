@@ -7,7 +7,7 @@ export interface CompiledChart {
   lanes: number;
   /** ordenadas por tempo, depois lane */
   notes: CompiledNote[];
-  /** total de objetos julgáveis (hold = cabeça + cauda) */
+  /** total de objetos julgáveis (hold = cabeça + cauda; bend +1) */
   judgeCount: number;
   firstTime: number;
   /** maior `end` entre as notas */
@@ -31,6 +31,8 @@ export function compileChart(chart: ChartV2): CompiledChart {
         time,
         end: isHold ? toSec(n.beat + n.length!) : time,
         isHold,
+        slideTo: isHold && n.slideTo !== undefined ? n.slideTo : null,
+        bendTime: isHold && n.bend !== undefined ? toSec(n.beat + n.bend) : null,
       };
     })
     .sort((a, b) => a.time - b.time || a.lane - b.lane);
@@ -41,7 +43,7 @@ export function compileChart(chart: ChartV2): CompiledChart {
     timing,
     lanes: chart.lanes,
     notes,
-    judgeCount: notes.reduce((s, n) => s + (n.isHold ? 2 : 1), 0),
+    judgeCount: notes.reduce((s, n) => s + (n.isHold ? 2 : 1) + (n.bendTime !== null ? 1 : 0), 0),
     firstTime: notes[0]?.time ?? 0,
     lastTime: notes.reduce((m, n) => Math.max(m, n.end), 0),
   };

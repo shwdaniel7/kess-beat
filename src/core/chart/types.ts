@@ -8,6 +8,17 @@ export interface ChartNote {
   lane: number;
   /** comprimento do hold em beats; ausente/0 = nota simples */
   length?: number;
+  /** slide: o hold termina nesta outra lane (exige length) */
+  slideTo?: number;
+  /** bend: beats depois do início em que se aperta a lane vizinha (exige length) */
+  bend?: number;
+}
+
+/** Trecho especial da música (por enquanto só o solo, que muda a câmera da Bocchi). */
+export interface ChartSection {
+  kind: 'solo';
+  beat: number;
+  endBeat: number;
 }
 
 /** Formato de arquivo de chart, versão 2. */
@@ -22,6 +33,8 @@ export interface ChartV2 {
   offsetMs: number;
   timing: TimingPoint[];
   notes: ChartNote[];
+  /** opcional; sem solo marcado, o jogo usa o trecho mais denso (ver soloWindows) */
+  sections?: ChartSection[];
   meta?: {
     charter?: string;
     source?: string;
@@ -41,4 +54,8 @@ export interface CompiledNote {
   /** fim do hold (== time em notas simples) */
   end: number;
   isHold: boolean;
+  /** lane onde o slide termina (null = não é slide) */
+  slideTo: number | null;
+  /** segundos do bend (null = sem bend) */
+  bendTime: number | null;
 }

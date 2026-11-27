@@ -186,6 +186,23 @@ Cada fase termina com algo jogável ou testável.
 
 ---
 
+## 5b. Redesign: um modo de jogo por personagem
+
+Cada personagem toca **a parte dela** da mesma música, com interface e mecânicas do seu instrumento. A engine (relógio, julgamento, score, charts, editor) é compartilhada; cada modo traz o seu renderizador (`src/render/modes/<id>/`, carregado sob demanda) e as notas que fazem sentido no instrumento.
+
+### Bocchi: guitarra (pronto, 2026-11-27)
+- **Visual** (`src/render/modes/bocchi/stage.ts`, Three.js): braço da Les Paul Custom até o palco da Starry, câmera levemente de lado; banda (Nijika, Ryo, Kita) como recortes de papel; plateia com lightsticks. Opção "Bocchi no palco 3D" no laboratório (desligado = pista 2D).
+- **Solo**: seção do chart (editor: `S` marca início/fim). A câmera gira e mostra as cordas de cima, com as teclas escritas. Sem marcação, o trecho de 12 s mais denso.
+- **Ansiedade** no lugar do HP: vinheta → plateia se espremendo → cordas e câmera tremendo.
+- **Notas de guitarra**: acorde (barra), **slide** (segurar e apertar a corda de destino) e **bend** (segurando, apertar a corda vizinha na seta). Editor: Ctrl+clique = slide, `B` = bend. Gerador cria holds (todas), slides (Normal+) e bends (Hard). Dicas na primeira vez e som próprio do bend.
+- **Equilíbrio**: Fever = +25% do valor do acerto; partida perfeita dá 5–15% de bônus para qualquer personagem (teste em `rules.test.ts`).
+- Protótipo das variantes: branch `prototype/bocchi-3d`.
+
+### Próximos modos
+- **Nijika (bateria)**: peças em vez de lanes (bumbo no Espaço), notas que se fecham sobre as peças, viradas livres. Gerador de bateria por bandas de frequência.
+- **Ryo (baixo)**: groove — premia constância do timing (UR), slaps (2 teclas).
+- **Kita (voz)**: linha de melodia contínua (mouse/setas ou microfone); melodia desenhada no editor.
+
 ## 6. Checklist de assets
 
 > **Estratégia definida (2026-11-22):** reescrita total do zero, reaproveitando só as ideias e os assets.

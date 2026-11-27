@@ -5,7 +5,7 @@
     "name": "EASY",
     "level": 3,
     "notes": 341,
-    "holds": 0,
+    "holds": 14,
     "bpm": 176
   },
   {
@@ -14,7 +14,7 @@
     "name": "HARD",
     "level": 9,
     "notes": 1022,
-    "holds": 0,
+    "holds": 15,
     "bpm": 176
   },
   {
@@ -32,7 +32,7 @@
     "name": "NORMAL",
     "level": 6,
     "notes": 640,
-    "holds": 0,
+    "holds": 7,
     "bpm": 176
   },
   {
@@ -50,7 +50,7 @@
     "name": "EASY",
     "level": 3,
     "notes": 384,
-    "holds": 0,
+    "holds": 28,
     "bpm": 192.99
   },
   {
@@ -68,7 +68,7 @@
     "name": "HARD",
     "level": 9,
     "notes": 1156,
-    "holds": 0,
+    "holds": 31,
     "bpm": 192.99
   },
   {
@@ -77,7 +77,7 @@
     "name": "NORMAL",
     "level": 6,
     "notes": 721,
-    "holds": 0,
+    "holds": 20,
     "bpm": 192.99
   },
   {
@@ -95,7 +95,7 @@
     "name": "EASY",
     "level": 3,
     "notes": 445,
-    "holds": 0,
+    "holds": 28,
     "bpm": 189.99
   },
   {
@@ -104,7 +104,7 @@
     "name": "HARD",
     "level": 9,
     "notes": 1336,
-    "holds": 0,
+    "holds": 37,
     "bpm": 189.99
   },
   {
@@ -122,7 +122,7 @@
     "name": "NORMAL",
     "level": 6,
     "notes": 833,
-    "holds": 0,
+    "holds": 20,
     "bpm": 189.99
   },
   {
@@ -141,7 +141,7 @@
     "name": "EASY",
     "level": 3,
     "notes": 149,
-    "holds": 0,
+    "holds": 1,
     "bpm": 183.06,
     "warning": "tempo não constante no áudio: as linhas de beat só batem nos ~30 s iniciais"
   },
@@ -161,7 +161,7 @@
     "name": "HARD",
     "level": 9,
     "notes": 443,
-    "holds": 0,
+    "holds": 13,
     "bpm": 183.06,
     "warning": "tempo não constante no áudio: as linhas de beat só batem nos ~30 s iniciais"
   },
@@ -181,7 +181,7 @@
     "name": "NORMAL",
     "level": 6,
     "notes": 279,
-    "holds": 0,
+    "holds": 2,
     "bpm": 183.06,
     "warning": "tempo não constante no áudio: as linhas de beat só batem nos ~30 s iniciais"
   },
@@ -200,7 +200,7 @@
     "name": "EASY",
     "level": 3,
     "notes": 151,
-    "holds": 0,
+    "holds": 6,
     "bpm": 189.96
   },
   {
@@ -218,7 +218,7 @@
     "name": "HARD",
     "level": 9,
     "notes": 450,
-    "holds": 0,
+    "holds": 17,
     "bpm": 189.96
   },
   {
@@ -236,7 +236,7 @@
     "name": "NORMAL",
     "level": 6,
     "notes": 282,
-    "holds": 0,
+    "holds": 8,
     "bpm": 189.96
   }
 ]

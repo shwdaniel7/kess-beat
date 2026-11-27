@@ -32,11 +32,14 @@ export const NoteState = {
 } as const;
 export type NoteState = (typeof NoteState)[keyof typeof NoteState];
 
+/** head = ataque; tail = fim do hold/slide; bend = a corda esticada no meio do hold */
+export type JudgePart = 'head' | 'tail' | 'bend';
+
 export type JudgeEvent =
   | {
       type: 'judge';
       note: CompiledNote;
-      part: 'head' | 'tail';
+      part: JudgePart;
       judgement: Judgement;
       /** tempo do input − tempo da nota (s); negativo = adiantado. null para misses/caudas */
       offset: number | null;
@@ -57,10 +60,14 @@ export class Judge {
   private readonly ptr: number[];
   private readonly holding: (CompiledNote | null)[];
   private readonly out: JudgeEvent[] = [];
+  private readonly slid: Uint8Array;
+  private readonly bendDone: Uint8Array;
 
   constructor(notes: CompiledNote[], laneCount: number, windows: JudgeWindows = DEFAULT_WINDOWS) {
     this.windows = windows;
     this.state = new Uint8Array(notes.length);
+    this.slid = new Uint8Array(notes.length);
+    this.bendDone = new Uint8Array(notes.length);
     this.lanes = Array.from({ length: laneCount }, () => []);
     for (const n of notes) this.lanes[n.lane]!.push(n);
     for (const l of this.lanes) l.sort((a, b) => a.time - b.time);
@@ -84,7 +91,10 @@ export class Judge {
     const good = this.windows.good;
     for (let lane = 0; lane < this.lanes.length; lane++) {
       const h = this.holding[lane];
-      if (h && t >= h.end) this.finishHold(lane, h, true, h.end);
+      if (h && h.bendTime !== null && !this.bendDone[h.id] && t - h.bendTime > good)
+        this.resolveBend(h, 'miss', null, h.bendTime + good);
+      // slide só completa se a nota passou para a lane de destino
+      if (h && t >= h.end) this.finishHold(lane, h, h.slideTo === null || !!this.slid[h.id], h.end);
 
       const list = this.lanes[lane]!;
       let i = this.ptr[lane]!;
@@ -98,6 +108,7 @@ export class Judge {
         this.state[n.id] = NoteState.Missed;
         this.emitJudge(n, 'head', 'miss', null, n.time + good);
         if (n.isHold) this.emitJudge(n, 'tail', 'miss', null, n.time + good);
+        if (n.bendTime !== null) this.resolveBend(n, 'miss', null, n.time + good);
         i++;
       }
       this.ptr[lane] = i;
@@ -107,6 +118,7 @@ export class Judge {
   press(lane: number, t: number): void {
     if (lane < 0 || lane >= this.lanes.length || this.holding[lane]) return;
     this.advance(t);
+    if (this.guitarPress(lane, t)) return;
     const list = this.lanes[lane]!;
     const n = list[this.ptr[lane]!];
     if (!n || n.time - t > this.windows.good) {
@@ -131,7 +143,53 @@ export class Judge {
     if (!h) return;
     this.advance(t);
     if (this.holding[lane] !== h) return; // completou dentro do advance
-    this.finishHold(lane, h, t >= h.end - this.windows.holdRelease, t);
+    const slidOk = h.slideTo === null || !!this.slid[h.id];
+    this.finishHold(lane, h, slidOk && t >= h.end - this.windows.holdRelease, t);
+  }
+
+  /**
+   * Teclas que servem a um hold em andamento em outra lane:
+   * - slide: apertar a lane de destino transfere o hold para ela;
+   * - bend: apertar a lane vizinha perto da marca do bend.
+   * Retorna true se a pressão foi usada assim (não é nota nova nem ghost).
+   */
+  private guitarPress(lane: number, t: number): boolean {
+    for (let a = 0; a < this.lanes.length; a++) {
+      const h = this.holding[a];
+      if (!h || a === lane) continue;
+      if (h.slideTo === lane && !this.slid[h.id]) {
+        this.slid[h.id] = 1;
+        this.holding[a] = null;
+        this.holding[lane] = h;
+        return true;
+      }
+      if (
+        h.bendTime !== null &&
+        !this.bendDone[h.id] &&
+        Math.abs(lane - a) === 1 &&
+        Math.abs(t - h.bendTime) <= this.windows.good
+      ) {
+        const off = t - h.bendTime;
+        this.resolveBend(h, this.classify(Math.abs(off)), off, t);
+        return true;
+      }
+    }
+    return false;
+  }
+
+  private resolveBend(n: CompiledNote, j: Judgement, offset: number | null, t: number) {
+    this.bendDone[n.id] = 1;
+    this.emitJudge(n, 'bend', j, offset, t);
+  }
+
+  /** o slide desta nota já passou para a lane de destino? */
+  hasSlid(id: number): boolean {
+    return !!this.slid[id];
+  }
+
+  /** o bend desta nota já foi resolvido (acertado ou perdido)? */
+  bendResolved(id: number): boolean {
+    return !!this.bendDone[id];
   }
 
   /** Retira e devolve os eventos acumulados. */
@@ -155,13 +213,14 @@ export class Judge {
 
   private finishHold(lane: number, n: CompiledNote, ok: boolean, t: number) {
     this.holding[lane] = null;
+    if (n.bendTime !== null && !this.bendDone[n.id]) this.resolveBend(n, 'miss', null, t);
     this.state[n.id] = ok ? NoteState.HoldDone : NoteState.HoldDropped;
     this.emitJudge(n, 'tail', ok ? 'perfect' : 'miss', null, t);
   }
 
   private emitJudge(
     note: CompiledNote,
-    part: 'head' | 'tail',
+    part: JudgePart,
     judgement: Judgement,
     offset: number | null,
     time: number,
