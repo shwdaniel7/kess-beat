@@ -217,7 +217,7 @@ Cada personagem toca **a parte dela** da mesma música, com interface e mecânic
 - Protótipo das variantes (A–E, momentos E1–E5): branch `prototype/ryo-bass`. Decisões: cordas deitadas (A) eram bonitas mas difíceis de ler; as notas subindo (C/E) ganharam. "Slap time" (E3) foi rejeitado porque nem toda música tem trecho de slaps seguidos.
 
 ### Próximos modos
-- **Kita (voz)**: linha de melodia contínua (mouse/setas ou microfone); melodia desenhada no editor.
+- **Kita (voz)**: karaokê (microfone, nota julgada pela % do tempo afinado, oitava livre) e um modo com teclas para quem não quer cantar, os dois no mesmo chart de melodia (início, duração, altura) desenhado no editor. Fone de ouvido obrigatório no karaokê (eco). Detalhes no HANDOFF.
 
 ## 6. Checklist de assets
 

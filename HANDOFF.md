@@ -86,7 +86,7 @@ Outros comandos: `npm test`, `npm run check`, `npm run lint`, `npm run build`, `
 1. **Jogar a Ryo** (Normal, uma música com o Groove Zone cedo: Nani ga Warui no Normal começa aos ~1 s) e ouvir os sons de corda.
 2. **Jogar o modo da Bocchi a sério** (Hard com slides e bends) e anotar o que incomoda.
 3. **Jogar a Nijika** (Normal/Hard) e ouvir os sons de bateria; ajustar o gerador se o groove estiver estranho.
-4. **Kita (voz)**. É a mais arriscada: a melodia precisa ser desenhada no editor, e o microfone é opcional.
+4. **Kita (voz)**: karaokê com microfone + modo com teclas, no mesmo chart de melodia (ver a seção do próximo chat). É a mais arriscada: a melodia precisa ser desenhada no editor.
 5. **Momento especial da Nijika** (como a câmera da Bocchi e o Groove Zone da Ryo): hoje ela só tem o "VIRADA!".
 6. **Tela de resultado e tela de opções** no tema do armário.
 7. **Timing com vários BPMs no editor** (resolve a Nani ga Warui).
@@ -97,9 +97,28 @@ Leia este arquivo e o `PLANO.md` (seção 5b). Rode `npm test` para confirmar o 
 
 ## Próximo chat: protótipo da Kita (voz)
 
-**Ponto de partida:** `main` com o modo da Ryo. Crie o branch `prototype/kita-voice` a partir da `main`.
+**Ponto de partida:** `main` no commit `5e4b9c5` (modo da Ryo). Crie o branch `prototype/kita-voice` a partir da `main`.
 
-**Ideia do PLANO** (seção 5b, "Próximos modos"): linha de melodia contínua (mouse/setas ou microfone); melodia desenhada no editor.
+**Decidido com o usuário (2026-11-28): a Kita é karaokê, com dois jeitos finais de jogar.**
+- **Karaokê** (microfone): cantar a melodia.
+- **Normal** (sem microfone, para quem não quer cantar): teclas.
+- Os dois leem **o mesmo chart de melodia**: cada nota com início, duração e altura (nota MIDI). Mapear a música uma vez serve aos dois.
+
+**Como o karaokê pontua** (proposta, ainda não validada):
+- Microfone pelo `getUserMedia` (funciona no localhost) e detecção de altura (autocorrelação/YIN) a cada ~20–40 ms.
+- Cada nota de melodia vale pela **% do tempo afinado** (±1 semitom). No fim da nota isso vira kessoku/perfect/great/good/miss, e score, HP, Fever e combo seguem iguais aos outros modos.
+- **Oitava não importa** (vozes graves e agudas pontuam igual).
+- O atraso do microfone (~30–80 ms) pesa pouco porque a nota é julgada pela duração, mas vale uma calibração própria, como a do teclado.
+
+**Modo normal (teclas):** a altura de cada nota vira uma tecla D F J K pela posição na música (como as cordas da Ryo) e notas longas viram hold. A alternativa do PLANO era guiar uma linha com as setas. Se o navegador negar o microfone, o jogo cai neste modo.
+
+**Riscos a resolver no protótipo:**
+1. **De onde vem a melodia.** O áudio é o mix inteiro (sem voz separada), então a extração automática sai imprecisa. Plano: desenhar no editor (notas com altura) a partir de um rascunho automático. Separar a voz (Demucs) é possível, mas pesado de instalar nesta máquina.
+2. **Eco:** sem fone, o microfone escuta a música, inclusive a voz da própria Kita, e pontua a gravação. **Fone de ouvido é requisito**, com aviso na tela.
+3. **Letra:** karaokê pede letra. Ela teria de ser digitada e sincronizada pelo usuário e ficar **fora do git**, como as músicas.
+4. **Momento especial da Kita:** ainda a definir (ideia: refrão em que segurar a nota afinada vale mais).
+
+**Ordem sugerida:** primeiro um teste rápido de microfone na máquina do usuário (a detecção de altura acompanha a voz dele?); depois, variantes do **visual do karaokê**, com o modo de teclas saindo do mesmo desenho; um chart de melodia curto feito à mão (um refrão) basta para o protótipo.
 
 **O que o usuário gostou e não gostou nos protótipos:**
 - Visual **simples, limpo e sem poluição**, mas não simples demais: na Ryo, achou o "holofote" (E1) básico e preferiu as cordas abrindo com ondas (E2).
