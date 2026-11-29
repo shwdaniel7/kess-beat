@@ -24,7 +24,11 @@
 
   const records = loadRecords();
   // charts "-v1" (convertidos da versão antiga) ficam só no laboratório
-  const playable = (id: string) => chartsFor(id).filter((c) => !c.key.endsWith('-v1'));
+  // a Nijika toca bateria (charts de 5 lanes); as outras, guitarra
+  const playable = (id: string) =>
+    chartsFor(id, settings.character === 'nijika' ? 5 : 4).filter((c) => !c.key.endsWith('-v1'));
+  /** mesma dificuldade ao trocar de instrumento: easy ↔ drums-easy */
+  const diff = (key: string) => key.replace(/^drums-/, '');
 
   const idx = $derived(
     Math.max(
@@ -34,7 +38,11 @@
   );
   const cur = $derived(SONGS[idx]!);
   const charts = $derived(playable(song));
-  const sel = $derived(charts.find((c) => c.key === chart) ?? charts[0]);
+  const sel = $derived(
+    charts.find((c) => c.key === chart) ??
+      charts.find((c) => diff(c.key) === diff(chart)) ??
+      charts[0],
+  );
   const char = $derived(characterById(settings.character));
   const best = (s: string, c: string) => records[recordKey(s, c)];
   const fmt = (n: number) => n.toLocaleString('pt-BR');

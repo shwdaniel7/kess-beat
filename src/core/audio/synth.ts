@@ -9,6 +9,8 @@ export interface SynthSfx {
   miss: AudioBuffer;
   /** corda esticada (bend acertado) */
   bend: AudioBuffer;
+  /** bateria da Nijika, na ordem das lanes: chimbal, caixa, tom, prato, bumbo */
+  drums: AudioBuffer[];
 }
 
 function buffer(ctx: BaseAudioContext, seconds: number, fill: (t: number, i: number) => number) {
@@ -66,9 +68,72 @@ export function createSynthSfx(ctx: BaseAudioContext): SynthSfx {
 
   return {
     hit,
+    drums: drumKit(ctx),
     tick: tone(1800, 90, 0.45),
     tickAccent: tone(2600, 80, 0.6),
     miss,
     bend,
   };
+}
+
+/** Peças de bateria sintetizadas (ordem das lanes do modo da Nijika). */
+function drumKit(ctx: BaseAudioContext): AudioBuffer[] {
+  const sr = ctx.sampleRate;
+  /** seno com frequência variando no tempo (fase acumulada) */
+  const sweep = (f: (t: number) => number) => {
+    let ph = 0;
+    return (t: number) => {
+      ph += (2 * Math.PI * f(t)) / sr;
+      return Math.sin(ph);
+    };
+  };
+  /** ruído só com os agudos: diferença entre amostras seguidas */
+  const bright = (seed: number) => {
+    const n = noise(seed);
+    let last = 0;
+    return () => {
+      const v = n();
+      const d = v - last;
+      last = v;
+      return d;
+    };
+  };
+
+  const hh = bright(11);
+  const hihat = buffer(ctx, 0.07, (t) => 0.35 * hh() * Math.exp(-t * 60));
+
+  const sn = bright(5);
+  const snBody = sweep((t) => 180 + 60 * Math.exp(-t * 40));
+  const snare = buffer(
+    ctx,
+    0.22,
+    (t) => 0.4 * snBody(t) * Math.exp(-t * 28) + 0.45 * sn() * Math.exp(-t * 16),
+  );
+
+  const tomBody = sweep((t) => 120 + 80 * Math.exp(-t * 18));
+  const tm = noise(8);
+  const tom = buffer(
+    ctx,
+    0.35,
+    (t) => 0.7 * tomBody(t) * Math.exp(-t * 9) + 0.08 * tm() * Math.exp(-t * 60),
+  );
+
+  // prato: chiado + parciais desafinadas (o brilho metálico)
+  const cr = bright(21);
+  const parts = [337, 529, 781, 1163, 1607].map((f) => sweep(() => f));
+  const crash = buffer(ctx, 1.4, (t) => {
+    let m = 0;
+    for (const p of parts) m += Math.sign(p(t));
+    return (0.32 * cr() + 0.025 * m) * Math.min(1, t / 0.002) * Math.exp(-t * 2.6);
+  });
+
+  const kBody = sweep((t) => 48 + 110 * Math.exp(-t * 32));
+  const kc = noise(4);
+  const kick = buffer(
+    ctx,
+    0.4,
+    (t) => 0.95 * kBody(t) * Math.exp(-t * 8) + 0.25 * kc() * Math.exp(-t * 500),
+  );
+
+  return [hihat, snare, tom, crash, kick];
 }

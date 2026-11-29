@@ -63,6 +63,8 @@ export class GameSession {
   // assist tick: próximo índice agendado
   private tickIdx = 0;
 
+  private readonly laneSfx: AudioBuffer[] | undefined;
+
   onFinish: ((r: SessionResult) => void) | null = null;
   onFail: ((reason: string) => void) | null = null;
   private lastT = 0;
@@ -74,7 +76,10 @@ export class GameSession {
     sfx: SynthSfx;
     settings: Settings;
     buffs?: Buffs;
+    /** som próprio de cada lane (bateria da Nijika); sem isso, o "toc" padrão */
+    laneSfx?: AudioBuffer[];
   }) {
+    this.laneSfx = opts.laneSfx;
     this.chart = opts.chart;
     this.audio = opts.audio;
     this.music = opts.music;
@@ -167,7 +172,7 @@ export class GameSession {
         const jt = Math.min(t, this.heardAt(e.perfMs) - this.inputOffset);
         if (e.down) {
           this.judge.press(e.lane, jt);
-          if (this.settings.hitSound) this.audio.playSfx(this.sfx.hit);
+          if (this.settings.hitSound) this.audio.playSfx(this.hitSfx(e.lane));
         } else this.judge.release(e.lane, jt);
       }
 
@@ -194,7 +199,11 @@ export class GameSession {
     return { time: t, events };
   }
 
-  /** Liga o Fever (tecla Espaço). */
+  private hitSfx(lane: number): AudioBuffer {
+    return this.laneSfx?.[lane] ?? this.sfx.hit;
+  }
+
+  /** Liga o Fever (Espaço; Enter quando o Espaço é uma lane, como o bumbo). */
   activateFever(): boolean {
     return this.state === 'playing' && this.rules.activateFever(this.lastT);
   }
@@ -227,7 +236,7 @@ export class GameSession {
       }
       const n = notes[this.autoIdx++]!;
       this.judge.press(n.lane, n.time);
-      if (this.settings.hitSound) this.audio.playSfx(this.sfx.hit);
+      if (this.settings.hitSound) this.audio.playSfx(this.hitSfx(n.lane));
       const endLane = n.slideTo ?? n.lane;
       if (n.slideTo !== null) {
         keys.push({ lane: n.slideTo, time: n.end - 0.08, down: true });

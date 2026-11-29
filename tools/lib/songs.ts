@@ -13,7 +13,7 @@ import { estimateTempo, phaseDrift, pickTempo, type TempoCandidate } from './tem
 const run = promisify(execFile);
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../..');
 const CHARTS = join(ROOT, 'src/content/charts');
-const SR = 22050;
+export const SR = 22050;
 
 export interface SongDef {
   id: string;
@@ -42,6 +42,8 @@ export const SONG_DEFS: SongDef[] = [
 
 export interface SongAnalysis {
   duration: number;
+  /** áudio mono a SR Hz (o gerador de bateria analisa faixas de frequência) */
+  pcm: Float32Array;
   env: OnsetEnvelope;
   strength: (t: number) => number;
   bpm: number;
@@ -75,6 +77,7 @@ export async function analyzeSong(song: SongDef): Promise<SongAnalysis> {
   const maxDriftMs = Math.max(...phaseDrift(env, bpm).map((d) => Math.abs(d * 1000)));
   return {
     duration: pcm.length / SR,
+    pcm,
     env,
     strength: onsetStrength(env),
     bpm,
@@ -108,6 +111,7 @@ export async function writeIndex(): Promise<void> {
         key: file.replace(/\.json$/, ''),
         name: c.difficulty.name,
         level: c.difficulty.level,
+        lanes: c.lanes,
         notes: c.notes.length,
         holds: c.notes.filter((n) => (n.length ?? 0) > 0).length,
         bpm: c.timing[0]!.bpm,

@@ -355,7 +355,7 @@ export class Playfield {
       b.position.set(this.x0 + i * this.laneW, y);
       b.width = this.laneW;
       b.height = h * 0.45;
-      b.tint = this.opts.laneColors[i]!;
+      b.tint = this.opts.laneColors[i] ?? 0xffa95e; // 5ª lane = bumbo
       this.keyTexts[i]!.position.set(this.x0 + (i + 0.5) * this.laneW, y + 26);
     }
 
@@ -622,7 +622,7 @@ export class Playfield {
       else this.laneFlash[lane] = Math.max(0, this.laneFlash[lane]! - dt * 5);
       const f = this.laneFlash[lane]!;
       const x = this.laneX(lane);
-      const c = this.opts.laneColors[lane]!;
+      const c = this.opts.laneColors[lane] ?? 0xffa95e;
       r.roundRect(x + 5, y - NOTE_H / 2 - 2, this.laneW - 10, NOTE_H + 4, NOTE_H / 2 + 2)
         .fill({ color: c, alpha: 0.06 + 0.3 * f })
         .stroke({ color: pressed ? 0xffffff : c, width: 2, alpha: 0.4 + 0.6 * f });

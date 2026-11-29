@@ -17,9 +17,12 @@ export class KeyboardInput {
   private readonly codeToLane = new Map<string, number>();
   private readonly onControl: (k: ControlKey) => void;
   private attached = false;
+  /** Espaço; Enter quando o Espaço é uma lane (o bumbo da Nijika) */
+  readonly feverKey: string;
 
   constructor(keybinds: string[], onControl: (k: ControlKey) => void) {
     keybinds.forEach((code, lane) => this.codeToLane.set(code, lane));
+    this.feverKey = this.codeToLane.has('Space') ? 'Enter' : 'Space';
     this.onControl = onControl;
   }
 
@@ -72,8 +75,7 @@ export class KeyboardInput {
       this.onControl('restart');
       return;
     }
-    // Espaço = Fever, a menos que o jogador tenha posto Espaço numa lane
-    if (e.code === 'Space' && !this.codeToLane.has('Space')) {
+    if (e.code === this.feverKey) {
       e.preventDefault();
       if (!e.repeat) this.onControl('fever');
       return;

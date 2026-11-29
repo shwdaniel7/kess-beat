@@ -198,8 +198,16 @@ Cada personagem toca **a parte dela** da mesma música, com interface e mecânic
 - **Equilíbrio**: Fever = +25% do valor do acerto; partida perfeita dá 5–15% de bônus para qualquer personagem (teste em `rules.test.ts`).
 - Protótipo das variantes: branch `prototype/bocchi-3d`.
 
+### Nijika: bateria (pronto, 2026-11-28)
+- **Visual** (`src/render/modes/nijika/kit.ts`, canvas 2D, limpo de propósito): 4 peças em arco (chimbal D, caixa F, tom J, prato K; pratos nas pontas, mais altos) e o bumbo como uma linha por baixo (**Espaço**). As notas caem sem pista até a peça; um anel fino se fecha no último 0,3 s. Duas baquetas descem na peça a cada batida, a pele afunda, o prato balança e o bumbo dá um tranco no kit.
+- **Charts de bateria**: arquivos `drums-<dificuldade>.json` com 5 lanes. Na seleção, a Nijika só vê os de bateria; as outras, só os de guitarra (`chartsFor(song, lanes)`). O jogo entra no modo bateria por `chart.lanes === 5` (vale também no playtest do editor).
+- **Fever** vai para o **Enter** quando o Espaço é lane (`KeyboardInput.feverKey`).
+- **Sons**: cada peça tem som sintetizado (`SynthSfx.drums`, via `laneSfx` da sessão).
+- **Virada**: o trecho de solo do chart (editor: `S`) ou o mais denso acende o palco com "VIRADA!".
+- **Gerador** (`npm run charts:drums`, `tools/lib/drumchart.ts`): ataques por faixa (graves = bumbo, 1,5–5 kHz = caixa, 7–11 kHz = chimbal/prato), grade por dificuldade e um "jeito de rock" para desempatar (bumbo no 1 e 3, caixa no 2 e 4, prato abrindo compasso, viradas no tom antes do prato e no fim de cada 8 compassos). Teto de bumbo por dificuldade (o baixo vaza nos graves). Fácil: só caixa, prato e bumbo.
+- Protótipo das variantes (A–H, incluindo a com o modelo 3D `models/`): branch `prototype/nijika-drums`.
+
 ### Próximos modos
-- **Nijika (bateria)**: peças em vez de lanes (bumbo no Espaço), notas que se fecham sobre as peças, viradas livres. Gerador de bateria por bandas de frequência.
 - **Ryo (baixo)**: groove — premia constância do timing (UR), slaps (2 teclas).
 - **Kita (voz)**: linha de melodia contínua (mouse/setas ou microfone); melodia desenhada no editor.
 

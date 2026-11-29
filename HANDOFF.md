@@ -1,10 +1,10 @@
 # Handoff — Kessoku Beat 2.0
 
-Estado em **2026-11-27**. Este arquivo serve para retomar o projeto do ponto exato, por você ou por outra sessão. O plano completo e as decisões de design estão no [PLANO.md](PLANO.md); como rodar, no [README.md](README.md).
+Estado em **2026-11-28**. Este arquivo serve para retomar o projeto do ponto exato, por você ou por outra sessão. O plano completo e as decisões de design estão no [PLANO.md](PLANO.md); como rodar, no [README.md](README.md).
 
 ## Onde estamos, em uma frase
 
-A engine está pronta e validada (sincronia, julgamento, score, charts, editor), o jogo tem menus de verdade no tema "armário da Bocchi" e **o primeiro modo de personagem (Bocchi, guitarra 3D) está completo**. Os próximos modos são Nijika, Ryo e Kita.
+A engine está pronta e validada (sincronia, julgamento, score, charts, editor), o jogo tem menus de verdade no tema "armário da Bocchi" e **dois modos de personagem estão completos**: Bocchi (guitarra 3D) e Nijika (bateria). Os próximos são Ryo e Kita.
 
 ## Como rodar
 
@@ -17,7 +17,7 @@ $env:Path = "C:\Users\daniel\tools\node;$env:Path"
 npm run dev
 ```
 
-Outros comandos: `npm test`, `npm run check`, `npm run lint`, `npm run build`, `npm run assets` (regera `public/assets/` a partir de `assets-src/`) e `npm run charts:auto` (gera charts a partir do áudio; **pula os charts salvos no editor**).
+Outros comandos: `npm test`, `npm run check`, `npm run lint`, `npm run build`, `npm run assets` (regera `public/assets/` a partir de `assets-src/`), `npm run charts:auto` (charts de guitarra a partir do áudio) e `npm run charts:drums` (charts de bateria da Nijika). Os dois geradores **pulam os charts salvos no editor**.
 
 ## O que existe hoje
 
@@ -33,13 +33,15 @@ Outros comandos: `npm test`, `npm run check`, `npm run lint`, `npm run build`, `
 | Recordes locais | ✅ | `src/core/records.ts` |
 | Pista 2D neon (Nijika, Ryo, Kita por enquanto) | ✅ | `src/render/playfield.ts` |
 | **Modo Bocchi**: palco 3D, banda em recortes, solo, ansiedade, notas de guitarra | ✅ | `src/render/modes/bocchi/` |
+| **Modo Nijika**: bateria (D F J K + bumbo no Espaço, Fever no Enter), baquetas, virada, sons por peça, charts `drums-*` | ✅ | `src/render/modes/nijika/`, `tools/drumchart.ts` |
 | Tela de resultado com stickers, opções próprias | ⏳ ainda é o painel simples / o laboratório | `src/ui/GameView.svelte`, `src/ui/Lab.svelte` |
 
-**Testes:** 50 passando (`npm test`). Tipos, lint e build limpos.
+**Testes:** 53 passando (`npm test`). Tipos, lint e build limpos.
 
 ## Controles
 
 - **Jogo:** D F J K (configurável), Espaço = Fever, Esc = pausa (com volume), ` = reiniciar.
+- **Nijika (bateria):** D chimbal, F caixa, J tom, K prato, **Espaço = bumbo**, **Enter = Fever**.
 - **Seleção:** ←→ CD, ↑↓ dificuldade, Tab personagem, Enter jogar, O opções, Esc título.
 - **Editor** (botão "Editar este chart" no laboratório, só no `npm run dev`):
   - clique = nota;
@@ -69,12 +71,14 @@ Outros comandos: `npm test`, `npm run check`, `npm run lint`, `npm run build`, `
 5. **Pista 2D:** desenha slide e bend, mas não a barra de acorde.
 6. **Contagem de notas no laboratório** só atualiza depois de recarregar a página quando um chart é salvo.
 7. **Firefox e Edge:** a sincronia foi validada só no Chrome e no navegador do app.
-8. **Nada foi enviado para o GitHub.** Tudo é local (commits em `main` + o branch de protótipo).
+8. **GitHub:** repositório privado `shwdaniel7/kess-beat` (main + branches de protótipo). Os últimos commits podem estar só locais: rode `git push`.
+9. **Bateria não foi jogada no teclado de verdade**, só no autoplay e em teclas soltas. Os charts `drums-*` são rascunhos do gerador: revise no editor. O fácil não usa D nem J.
+10. **Sons da bateria nunca foram ouvidos** (testes mudos).
 
 ## Próximos passos sugeridos (em ordem)
 
 1. **Jogar o modo da Bocchi a sério** (Hard com slides e bends) e anotar o que incomoda.
-2. **Modo da Nijika (bateria):** peças em vez de lanes, bumbo no Espaço, notas que se fecham sobre as peças, viradas livres e gerador por bandas de frequência. É o mais diferente; validar com protótipo (`/prototype`), como foi com a Bocchi.
+2. **Jogar a Nijika** (Normal/Hard) e ouvir os sons de bateria; ajustar o gerador se o groove estiver estranho.
 3. **Ryo (baixo)** e **Kita (voz)**, nessa ordem. A Kita é a mais arriscada: a melodia precisa ser desenhada no editor, e o microfone é opcional.
 4. **Tela de resultado e tela de opções** no tema do armário.
 5. **Timing com vários BPMs no editor** (resolve a Nani ga Warui).

@@ -14,8 +14,13 @@ export interface OnsetEnvelope {
 /**
  * Envelope de onsets por fluxo espectral (log-magnitude, retificado).
  * Janela de 512 amostras e hop de 128 → ~5,8 ms de resolução a 22.050 Hz.
+ * `band` (Hz) limita o fluxo a uma faixa: graves = bumbo, agudos = pratos (gerador de bateria).
  */
-export function onsetEnvelope(samples: Float32Array, sampleRate: number): OnsetEnvelope {
+export function onsetEnvelope(
+  samples: Float32Array,
+  sampleRate: number,
+  band?: [number, number],
+): OnsetEnvelope {
   const N = 512;
   const H = 128;
   const frames = Math.max(0, Math.floor((samples.length - N) / H) + 1);
@@ -23,6 +28,9 @@ export function onsetEnvelope(samples: Float32Array, sampleRate: number): OnsetE
   for (let i = 0; i < N; i++) win[i] = 0.5 - 0.5 * Math.cos((2 * Math.PI * i) / (N - 1));
 
   const bins = N / 2;
+  const binHz = sampleRate / N;
+  const k0 = band ? Math.max(1, Math.floor(band[0] / binHz)) : 1;
+  const k1 = band ? Math.min(bins - 1, Math.ceil(band[1] / binHz)) : bins - 1;
   let prev = new Float64Array(bins);
   let cur = new Float64Array(bins);
   const re = new Float64Array(N);
@@ -43,7 +51,7 @@ export function onsetEnvelope(samples: Float32Array, sampleRate: number): OnsetE
     fft(re, im);
     let s = 0;
     let ks = 0;
-    for (let k = 1; k < bins; k++) {
+    for (let k = k0; k <= k1; k++) {
       const m = Math.log1p(100 * Math.hypot(re[k]!, im[k]!));
       cur[k] = m;
       const d = m - prev[k]!;

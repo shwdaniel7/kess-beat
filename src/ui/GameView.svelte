@@ -49,6 +49,8 @@
   let dbg = $state({ fps: 0, time: 0, drift: 0, latency: 0, mean: 0, ur: 0, judged: 0, total: 0 });
   let result = $state<SessionResult | null>(null);
   let newRecord = $state(false);
+  /** tecla do Fever: Espaço, ou Enter quando o Espaço é o bumbo (bateria) */
+  let feverLabel = $state('ESPAÇO');
 
   const song = SONGS.find((s) => s.id === songId)!;
   const character = $derived(characterById(settings.character));
@@ -142,6 +144,8 @@
           return;
         }
 
+        // chart de bateria (Nijika): 5 lanes, a última é o bumbo no Espaço
+        const drums = compiled.lanes === 5;
         session = new GameSession({
           chart: compiled,
           audio,
@@ -149,6 +153,7 @@
           sfx: sfxCache,
           settings,
           buffs: character.buffs,
+          laneSfx: drums ? sfxCache.drums : undefined,
         });
         session.onFinish = (r) => {
           result = r;
@@ -171,10 +176,26 @@
           phase = 'failed';
           keyboard?.detach();
         };
-        keyboard = new KeyboardInput(settings.keybinds, control);
+        keyboard = new KeyboardInput(
+          drums ? [...settings.keybinds, 'Space'] : settings.keybinds,
+          control,
+        );
+        feverLabel = keyboard.feverKey === 'Space' ? 'ESPAÇO' : keyboard.feverKey.toUpperCase();
         const keyLabels = settings.keybinds.map((k) => k.replace(/^Key|^Digit/, ''));
+        if (drums) keyLabels.push('ESPAÇO');
         let pf: GameRenderer;
-        if (character.id === 'bocchi' && settings.bocchi3d) {
+        if (drums) {
+          // modo da Nijika: bateria (carregado sob demanda, como o da Bocchi)
+          const { NijikaKit } = await import('$render/modes/nijika/kit');
+          if (disposed) return;
+          app.stage.visible = false; // o Pixi fica só como relógio de frames
+          pf = new NijikaKit(modeHost, compiled, {
+            scrollTimeMs: settings.scrollTimeMs,
+            theme: character.color,
+            keyLabels,
+            feverKey: feverLabel,
+          });
+        } else if (character.id === 'bocchi' && settings.bocchi3d) {
           // modo da Bocchi: Three.js só é baixado quando ela joga
           const { BocchiStage } = await import('$render/modes/bocchi/stage');
           if (disposed) return;
@@ -300,7 +321,7 @@
       {/if}
       <div class="bar fv" class:ready={hud.fever >= 100}>
         <i style={`width:${hud.feverOn ? 100 : hud.fever}%`}></i>
-        <span>{hud.feverOn ? 'FEVER!' : hud.fever >= 100 ? 'ESPAÇO!' : 'FEVER'}</span>
+        <span>{hud.feverOn ? 'FEVER!' : hud.fever >= 100 ? `${feverLabel}!` : 'FEVER'}</span>
       </div>
     </div>
     {#if phase === 'playing' && hud.countdown > 0}
@@ -334,7 +355,11 @@
       <h2>{song.title}</h2>
       <p>Pressione qualquer tecla para começar</p>
       <small>{character.name} · {character.perk}</small>
-      <small>Espaço ativa o Fever · Esc volta</small>
+      <small>
+        {feverLabel === 'ESPAÇO'
+          ? 'Espaço ativa o Fever'
+          : `Espaço = bumbo · ${feverLabel} ativa o Fever`} · Esc volta
+      </small>
     </button>
   {:else if phase === 'paused'}
     <div class="center panel">

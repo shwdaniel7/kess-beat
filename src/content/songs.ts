@@ -19,6 +19,8 @@ export interface ChartInfo {
   key: string;
   name: string;
   level: number;
+  /** 4 = guitarra (todas menos a Nijika), 5 = bateria da Nijika */
+  lanes: number;
   notes: number;
   holds: number;
   bpm: number;
@@ -46,8 +48,11 @@ export const SONGS: SongInfo[] = [
 
 export const CHARTS = chartIndex as ChartInfo[];
 
-export function chartsFor(songId: string): ChartInfo[] {
-  return CHARTS.filter((c) => c.song === songId).sort((a, b) => a.level - b.level);
+/** Charts da música; com `lanes`, só os do instrumento (4 = guitarra, 5 = bateria). */
+export function chartsFor(songId: string, lanes?: number): ChartInfo[] {
+  return CHARTS.filter((c) => c.song === songId && (lanes === undefined || c.lanes === lanes)).sort(
+    (a, b) => a.level - b.level,
+  );
 }
 
 const files = import.meta.glob<{ default: unknown }>('./charts/*/*.json');

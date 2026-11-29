@@ -11,3 +11,6 @@ Desktop.ini
 assets-src/
 # Assets otimizados gerados por `npm run assets`
 public/assets/
+
+# Modelos 3D de terceiros (.blend), fora do git
+models/
