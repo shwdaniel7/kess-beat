@@ -1,10 +1,44 @@
 [
   {
     "song": "distortion",
+    "key": "bass-easy",
+    "name": "BASS EASY",
+    "level": 3,
+    "lanes": 4,
+    "instrument": "bass",
+    "notes": 301,
+    "holds": 70,
+    "bpm": 176
+  },
+  {
+    "song": "distortion",
+    "key": "bass-hard",
+    "name": "BASS HARD",
+    "level": 8,
+    "lanes": 4,
+    "instrument": "bass",
+    "notes": 776,
+    "holds": 7,
+    "bpm": 176
+  },
+  {
+    "song": "distortion",
+    "key": "bass-normal",
+    "name": "BASS NORMAL",
+    "level": 6,
+    "lanes": 4,
+    "instrument": "bass",
+    "notes": 532,
+    "holds": 17,
+    "bpm": 176
+  },
+  {
+    "song": "distortion",
     "key": "drums-easy",
     "name": "DRUMS EASY",
     "level": 3,
     "lanes": 5,
+    "instrument": "drums",
     "notes": 362,
     "holds": 0,
     "bpm": 176
@@ -15,6 +49,7 @@
     "name": "DRUMS HARD",
     "level": 9,
     "lanes": 5,
+    "instrument": "drums",
     "notes": 1005,
     "holds": 0,
     "bpm": 176
@@ -25,6 +60,7 @@
     "name": "DRUMS NORMAL",
     "level": 6,
     "lanes": 5,
+    "instrument": "drums",
     "notes": 643,
     "holds": 0,
     "bpm": 176
@@ -35,6 +71,7 @@
     "name": "EASY",
     "level": 3,
     "lanes": 4,
+    "instrument": "guitar",
     "notes": 341,
     "holds": 14,
     "bpm": 176
@@ -45,6 +82,7 @@
     "name": "HARD",
     "level": 9,
     "lanes": 4,
+    "instrument": "guitar",
     "notes": 1022,
     "holds": 15,
     "bpm": 176
@@ -55,6 +93,7 @@
     "name": "NORMAL (v1)",
     "level": 8,
     "lanes": 4,
+    "instrument": "guitar",
     "notes": 596,
     "holds": 0,
     "bpm": 176
@@ -65,9 +104,43 @@
     "name": "NORMAL",
     "level": 6,
     "lanes": 4,
+    "instrument": "guitar",
     "notes": 640,
     "holds": 7,
     "bpm": 176
+  },
+  {
+    "song": "guitar-loneliness",
+    "key": "bass-easy",
+    "name": "BASS EASY",
+    "level": 3,
+    "lanes": 4,
+    "instrument": "bass",
+    "notes": 340,
+    "holds": 83,
+    "bpm": 192.99
+  },
+  {
+    "song": "guitar-loneliness",
+    "key": "bass-hard",
+    "name": "BASS HARD",
+    "level": 8,
+    "lanes": 4,
+    "instrument": "bass",
+    "notes": 881,
+    "holds": 16,
+    "bpm": 192.99
+  },
+  {
+    "song": "guitar-loneliness",
+    "key": "bass-normal",
+    "name": "BASS NORMAL",
+    "level": 6,
+    "lanes": 4,
+    "instrument": "bass",
+    "notes": 608,
+    "holds": 27,
+    "bpm": 192.99
   },
   {
     "song": "guitar-loneliness",
@@ -75,6 +148,7 @@
     "name": "DRUMS EASY",
     "level": 3,
     "lanes": 5,
+    "instrument": "drums",
     "notes": 407,
     "holds": 0,
     "bpm": 192.99
@@ -85,6 +159,7 @@
     "name": "DRUMS HARD",
     "level": 9,
     "lanes": 5,
+    "instrument": "drums",
     "notes": 1132,
     "holds": 0,
     "bpm": 192.99
@@ -95,6 +170,7 @@
     "name": "DRUMS NORMAL",
     "level": 6,
     "lanes": 5,
+    "instrument": "drums",
     "notes": 724,
     "holds": 0,
     "bpm": 192.99
@@ -105,6 +181,7 @@
     "name": "EASY (v1)",
     "level": 4,
     "lanes": 4,
+    "instrument": "guitar",
     "notes": 492,
     "holds": 44,
     "bpm": 192.99
@@ -115,6 +192,7 @@
     "name": "EASY",
     "level": 3,
     "lanes": 4,
+    "instrument": "guitar",
     "notes": 384,
     "holds": 28,
     "bpm": 192.99
@@ -125,6 +203,7 @@
     "name": "HARD (v1)",
     "level": 12,
     "lanes": 4,
+    "instrument": "guitar",
     "notes": 747,
     "holds": 0,
     "bpm": 192.99
@@ -135,6 +214,7 @@
     "name": "HARD",
     "level": 9,
     "lanes": 4,
+    "instrument": "guitar",
     "notes": 1156,
     "holds": 31,
     "bpm": 192.99
@@ -145,9 +225,43 @@
     "name": "NORMAL",
     "level": 6,
     "lanes": 4,
+    "instrument": "guitar",
     "notes": 721,
     "holds": 20,
     "bpm": 192.99
+  },
+  {
+    "song": "karakara",
+    "key": "bass-easy",
+    "name": "BASS EASY",
+    "level": 3,
+    "lanes": 4,
+    "instrument": "bass",
+    "notes": 392,
+    "holds": 93,
+    "bpm": 189.99
+  },
+  {
+    "song": "karakara",
+    "key": "bass-hard",
+    "name": "BASS HARD",
+    "level": 8,
+    "lanes": 4,
+    "instrument": "bass",
+    "notes": 1020,
+    "holds": 12,
+    "bpm": 189.99
+  },
+  {
+    "song": "karakara",
+    "key": "bass-normal",
+    "name": "BASS NORMAL",
+    "level": 6,
+    "lanes": 4,
+    "instrument": "bass",
+    "notes": 702,
+    "holds": 32,
+    "bpm": 189.99
   },
   {
     "song": "karakara",
@@ -155,6 +269,7 @@
     "name": "DRUMS EASY",
     "level": 3,
     "lanes": 5,
+    "instrument": "drums",
     "notes": 454,
     "holds": 0,
     "bpm": 189.99
@@ -165,6 +280,7 @@
     "name": "DRUMS HARD",
     "level": 9,
     "lanes": 5,
+    "instrument": "drums",
     "notes": 1309,
     "holds": 0,
     "bpm": 189.99
@@ -175,6 +291,7 @@
     "name": "DRUMS NORMAL",
     "level": 6,
     "lanes": 5,
+    "instrument": "drums",
     "notes": 838,
     "holds": 0,
     "bpm": 189.99
@@ -185,6 +302,7 @@
     "name": "EASY (v1)",
     "level": 4,
     "lanes": 4,
+    "instrument": "guitar",
     "notes": 554,
     "holds": 0,
     "bpm": 189.99
@@ -195,6 +313,7 @@
     "name": "EASY",
     "level": 3,
     "lanes": 4,
+    "instrument": "guitar",
     "notes": 445,
     "holds": 28,
     "bpm": 189.99
@@ -205,6 +324,7 @@
     "name": "HARD",
     "level": 9,
     "lanes": 4,
+    "instrument": "guitar",
     "notes": 1336,
     "holds": 37,
     "bpm": 189.99
@@ -215,6 +335,7 @@
     "name": "NORMAL (v1)",
     "level": 7,
     "lanes": 4,
+    "instrument": "guitar",
     "notes": 475,
     "holds": 74,
     "bpm": 189.99
@@ -225,9 +346,46 @@
     "name": "NORMAL",
     "level": 6,
     "lanes": 4,
+    "instrument": "guitar",
     "notes": 833,
     "holds": 20,
     "bpm": 189.99
+  },
+  {
+    "song": "nani-ga-warui",
+    "key": "bass-easy",
+    "name": "BASS EASY",
+    "level": 3,
+    "lanes": 4,
+    "instrument": "bass",
+    "notes": 133,
+    "holds": 29,
+    "bpm": 183.06,
+    "warning": "tempo não constante no áudio: as linhas de beat só batem nos ~30 s iniciais"
+  },
+  {
+    "song": "nani-ga-warui",
+    "key": "bass-hard",
+    "name": "BASS HARD",
+    "level": 8,
+    "lanes": 4,
+    "instrument": "bass",
+    "notes": 341,
+    "holds": 5,
+    "bpm": 183.06,
+    "warning": "tempo não constante no áudio: as linhas de beat só batem nos ~30 s iniciais"
+  },
+  {
+    "song": "nani-ga-warui",
+    "key": "bass-normal",
+    "name": "BASS NORMAL",
+    "level": 6,
+    "lanes": 4,
+    "instrument": "bass",
+    "notes": 237,
+    "holds": 10,
+    "bpm": 183.06,
+    "warning": "tempo não constante no áudio: as linhas de beat só batem nos ~30 s iniciais"
   },
   {
     "song": "nani-ga-warui",
@@ -235,6 +393,7 @@
     "name": "DRUMS EASY",
     "level": 3,
     "lanes": 5,
+    "instrument": "drums",
     "notes": 150,
     "holds": 0,
     "bpm": 183.06,
@@ -246,6 +405,7 @@
     "name": "DRUMS HARD",
     "level": 9,
     "lanes": 5,
+    "instrument": "drums",
     "notes": 433,
     "holds": 0,
     "bpm": 183.06,
@@ -257,6 +417,7 @@
     "name": "DRUMS NORMAL",
     "level": 6,
     "lanes": 5,
+    "instrument": "drums",
     "notes": 285,
     "holds": 0,
     "bpm": 183.06,
@@ -268,6 +429,7 @@
     "name": "EASY (v1)",
     "level": 4,
     "lanes": 4,
+    "instrument": "guitar",
     "notes": 224,
     "holds": 28,
     "bpm": 183.06,
@@ -279,6 +441,7 @@
     "name": "EASY",
     "level": 3,
     "lanes": 4,
+    "instrument": "guitar",
     "notes": 149,
     "holds": 1,
     "bpm": 183.06,
@@ -290,6 +453,7 @@
     "name": "HARD (v1)",
     "level": 11,
     "lanes": 4,
+    "instrument": "guitar",
     "notes": 326,
     "holds": 15,
     "bpm": 183.06,
@@ -301,6 +465,7 @@
     "name": "HARD",
     "level": 9,
     "lanes": 4,
+    "instrument": "guitar",
     "notes": 443,
     "holds": 13,
     "bpm": 183.06,
@@ -312,6 +477,7 @@
     "name": "NORMAL (v1)",
     "level": 7,
     "lanes": 4,
+    "instrument": "guitar",
     "notes": 245,
     "holds": 20,
     "bpm": 183.06,
@@ -323,6 +489,7 @@
     "name": "NORMAL",
     "level": 6,
     "lanes": 4,
+    "instrument": "guitar",
     "notes": 279,
     "holds": 2,
     "bpm": 183.06,
@@ -330,10 +497,44 @@
   },
   {
     "song": "seishun-complex",
+    "key": "bass-easy",
+    "name": "BASS EASY",
+    "level": 3,
+    "lanes": 4,
+    "instrument": "bass",
+    "notes": 133,
+    "holds": 35,
+    "bpm": 189.96
+  },
+  {
+    "song": "seishun-complex",
+    "key": "bass-hard",
+    "name": "BASS HARD",
+    "level": 8,
+    "lanes": 4,
+    "instrument": "bass",
+    "notes": 342,
+    "holds": 5,
+    "bpm": 189.96
+  },
+  {
+    "song": "seishun-complex",
+    "key": "bass-normal",
+    "name": "BASS NORMAL",
+    "level": 6,
+    "lanes": 4,
+    "instrument": "bass",
+    "notes": 234,
+    "holds": 8,
+    "bpm": 189.96
+  },
+  {
+    "song": "seishun-complex",
     "key": "drums-easy",
     "name": "DRUMS EASY",
     "level": 3,
     "lanes": 5,
+    "instrument": "drums",
     "notes": 148,
     "holds": 0,
     "bpm": 189.96
@@ -344,6 +545,7 @@
     "name": "DRUMS HARD",
     "level": 9,
     "lanes": 5,
+    "instrument": "drums",
     "notes": 444,
     "holds": 0,
     "bpm": 189.96
@@ -354,6 +556,7 @@
     "name": "DRUMS NORMAL",
     "level": 6,
     "lanes": 5,
+    "instrument": "drums",
     "notes": 284,
     "holds": 0,
     "bpm": 189.96
@@ -364,6 +567,7 @@
     "name": "EASY (v1)",
     "level": 4,
     "lanes": 4,
+    "instrument": "guitar",
     "notes": 207,
     "holds": 40,
     "bpm": 189.96
@@ -374,6 +578,7 @@
     "name": "EASY",
     "level": 3,
     "lanes": 4,
+    "instrument": "guitar",
     "notes": 151,
     "holds": 6,
     "bpm": 189.96
@@ -384,6 +589,7 @@
     "name": "HARD (v1)",
     "level": 11,
     "lanes": 4,
+    "instrument": "guitar",
     "notes": 307,
     "holds": 45,
     "bpm": 189.96
@@ -394,6 +600,7 @@
     "name": "HARD",
     "level": 9,
     "lanes": 4,
+    "instrument": "guitar",
     "notes": 450,
     "holds": 17,
     "bpm": 189.96
@@ -404,6 +611,7 @@
     "name": "NORMAL (v1)",
     "level": 7,
     "lanes": 4,
+    "instrument": "guitar",
     "notes": 241,
     "holds": 47,
     "bpm": 189.96
@@ -414,6 +622,7 @@
     "name": "NORMAL",
     "level": 6,
     "lanes": 4,
+    "instrument": "guitar",
     "notes": 282,
     "holds": 8,
     "bpm": 189.96

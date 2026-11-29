@@ -6,6 +6,7 @@
   import { getAudio } from '$core/audio/engine';
   import { createSynthSfx, type SynthSfx } from '$core/audio/synth';
   import { compileChart } from '$core/chart/compile';
+  import { ghostNotes } from '$core/chart/ghosts';
   import type { ChartV2 } from '$core/chart/types';
   import { GameSession, type SessionResult } from '$core/game/session';
   import { KeyboardInput, type ControlKey } from '$core/input/keyboard';
@@ -146,6 +147,9 @@
 
         // chart de bateria (Nijika): 5 lanes, a última é o bumbo no Espaço
         const drums = compiled.lanes === 5;
+        // chart de baixo (Ryo): ghost notes no Groove Zone, pontuadas pela sessão
+        const bass = compiled.source.instrument === 'bass';
+        const ghosts = bass ? ghostNotes(compiled) : [];
         session = new GameSession({
           chart: compiled,
           audio,
@@ -153,7 +157,8 @@
           sfx: sfxCache,
           settings,
           buffs: character.buffs,
-          laneSfx: drums ? sfxCache.drums : undefined,
+          laneSfx: drums ? sfxCache.drums : bass ? sfxCache.bass : undefined,
+          ghosts,
         });
         session.onFinish = (r) => {
           result = r;
@@ -194,6 +199,18 @@
             theme: character.color,
             keyLabels,
             feverKey: feverLabel,
+          });
+        } else if (bass) {
+          // modo da Ryo: baixo, cordas em pé (carregado sob demanda)
+          const { RyoBass } = await import('$render/modes/ryo/bass');
+          if (disposed) return;
+          app.stage.visible = false; // o Pixi fica só como relógio de frames
+          pf = new RyoBass(modeHost, compiled, {
+            scrollTimeMs: settings.scrollTimeMs,
+            theme: character.color,
+            keyLabels,
+            feverKey: feverLabel,
+            ghosts,
           });
         } else if (character.id === 'bocchi' && settings.bocchi3d) {
           // modo da Bocchi: Three.js só é baixado quando ela joga

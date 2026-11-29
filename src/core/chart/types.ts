@@ -2,6 +2,9 @@ import type { TimingPoint } from './timing';
 
 export type { TimingPoint };
 
+/** guitar = Bocchi/Kita, drums = Nijika, bass = Ryo */
+export type Instrument = 'guitar' | 'drums' | 'bass';
+
 /** Nota como escrita no arquivo: posição em beats. */
 export interface ChartNote {
   beat: number;
@@ -29,6 +32,8 @@ export interface ChartV2 {
   song: string;
   difficulty: { name: string; level: number };
   lanes: number;
+  /** instrumento do chart; ausente = guitarra (4 lanes) ou bateria (5 lanes) */
+  instrument?: Instrument;
   /** tempo (ms) no arquivo de áudio em que fica o beat 0 */
   offsetMs: number;
   timing: TimingPoint[];
@@ -59,3 +64,7 @@ export interface CompiledNote {
   /** segundos do bend (null = sem bend) */
   bendTime: number | null;
 }
+
+/** Instrumento de um chart (ou da entrada do índice), com o padrão para charts antigos. */
+export const instrumentOf = (c: { instrument?: Instrument; lanes: number }): Instrument =>
+  c.instrument ?? (c.lanes === 5 ? 'drums' : 'guitar');

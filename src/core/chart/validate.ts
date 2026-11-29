@@ -27,6 +27,11 @@ export function validateChart(raw: unknown): ChartV2 {
   const lanes = raw.lanes;
   if (!isNum(lanes) || !Number.isInteger(lanes) || lanes < 1 || lanes > 10)
     p.push('lanes deve ser inteiro entre 1 e 10');
+  if (
+    raw.instrument !== undefined &&
+    !['guitar', 'drums', 'bass'].includes(raw.instrument as string)
+  )
+    p.push('instrument deve ser guitar, drums ou bass');
   if (!isNum(raw.offsetMs)) p.push('offsetMs deve ser número');
 
   if (!Array.isArray(raw.timing) || raw.timing.length === 0) p.push('timing vazio');

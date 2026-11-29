@@ -41,6 +41,8 @@ const FEVER_DELTA: Record<Judgement, number> = {
  * (ver o teste de equilíbrio em rules.test.ts).
  */
 export const FEVER_BONUS = 0.25;
+/** todas as ghost notes da Ryo juntas valem 1% do score (mais que isso a Ryo passa de 2x a Nijika) */
+export const GHOST_TOTAL = 10_000;
 /** score de accuracy (900k) dividido pelos objetos: base do bônus por acerto */
 const ACC_PART = 900_000;
 
@@ -113,6 +115,15 @@ export class GameRules {
       this.failed = 'HP ESGOTADO';
     }
     return { keepCombo: false };
+  }
+
+  /**
+   * Ghost note acertada (de `total` no chart): só soma bônus, sem mexer em HP, Fever,
+   * combo nem accuracy. O Fácil tem mais ghosts (mais espaço entre notas), por isso o
+   * valor é dividido pelo total.
+   */
+  ghostHit(total: number): void {
+    if (!this.failed) this.bonus += GHOST_TOTAL / Math.max(1, total);
   }
 
   /** quantos misses de proteção ainda restam */

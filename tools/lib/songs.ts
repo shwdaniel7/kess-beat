@@ -5,7 +5,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import ffmpegPath from 'ffmpeg-static';
-import type { ChartV2 } from '../../src/core/chart/types.ts';
+import { instrumentOf, type ChartV2 } from '../../src/core/chart/types.ts';
 import { validateChart } from '../../src/core/chart/validate.ts';
 import { onsetEnvelope, onsetStrength, type OnsetEnvelope } from './onset.ts';
 import { estimateTempo, phaseDrift, pickTempo, type TempoCandidate } from './tempo.ts';
@@ -112,6 +112,7 @@ export async function writeIndex(): Promise<void> {
         name: c.difficulty.name,
         level: c.difficulty.level,
         lanes: c.lanes,
+        instrument: instrumentOf(c),
         notes: c.notes.length,
         holds: c.notes.filter((n) => (n.length ?? 0) > 0).length,
         bpm: c.timing[0]!.bpm,

@@ -11,6 +11,8 @@ export interface SynthSfx {
   bend: AudioBuffer;
   /** bateria da Nijika, na ordem das lanes: chimbal, caixa, tom, prato, bumbo */
   drums: AudioBuffer[];
+  /** baixo da Ryo, uma corda por lane: Mi, Lá, Ré, Sol */
+  bass: AudioBuffer[];
 }
 
 function buffer(ctx: BaseAudioContext, seconds: number, fill: (t: number, i: number) => number) {
@@ -69,11 +71,26 @@ export function createSynthSfx(ctx: BaseAudioContext): SynthSfx {
   return {
     hit,
     drums: drumKit(ctx),
+    bass: bassStrings(ctx),
     tick: tone(1800, 90, 0.45),
     tickAccent: tone(2600, 80, 0.6),
     miss,
     bend,
   };
+}
+
+/**
+ * Cordas de baixo dedilhadas (Mi Lá Ré Sol, uma oitava acima do baixo real para
+ * aparecer em caixinha de notebook): fundamental forte, harmônicos que somem rápido.
+ */
+function bassStrings(ctx: BaseAudioContext): AudioBuffer[] {
+  return [82.41, 110, 146.83, 196].map((f) =>
+    buffer(ctx, 0.45, (t) => {
+      let v = 0;
+      for (let h = 1; h <= 4; h++) v += (Math.sin(2 * Math.PI * f * h * t) * Math.exp(-t * 6 * h)) / h;
+      return 0.5 * Math.tanh(1.6 * v) * Math.min(1, t / 0.003) * Math.exp(-t * 5);
+    }),
+  );
 }
 
 /** Peças de bateria sintetizadas (ordem das lanes do modo da Nijika). */

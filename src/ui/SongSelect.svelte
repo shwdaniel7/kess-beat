@@ -24,11 +24,13 @@
 
   const records = loadRecords();
   // charts "-v1" (convertidos da versão antiga) ficam só no laboratório
-  // a Nijika toca bateria (charts de 5 lanes); as outras, guitarra
+  // cada personagem vê os charts do seu instrumento (Nijika bateria, Ryo baixo, as outras guitarra)
   const playable = (id: string) =>
-    chartsFor(id, settings.character === 'nijika' ? 5 : 4).filter((c) => !c.key.endsWith('-v1'));
-  /** mesma dificuldade ao trocar de instrumento: easy ↔ drums-easy */
-  const diff = (key: string) => key.replace(/^drums-/, '');
+    chartsFor(id, characterById(settings.character).instrument).filter(
+      (c) => !c.key.endsWith('-v1'),
+    );
+  /** mesma dificuldade ao trocar de instrumento: easy ↔ drums-easy ↔ bass-easy */
+  const diff = (key: string) => key.replace(/^(drums|bass)-/, '');
 
   const idx = $derived(
     Math.max(

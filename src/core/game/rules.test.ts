@@ -61,13 +61,23 @@ describe('GameRules', () => {
     r.judge('great', 0);
     expect(r.bonus).toBeCloseTo(9000 * 0.7 * 0.1);
   });
+
+  it('ghost note (Ryo) só soma bônus', () => {
+    const r = new GameRules(100);
+    r.judge('miss', 0);
+    const { hp, fever } = r;
+    r.ghostHit(4);
+    expect(r.bonus).toBeCloseTo(2500);
+    expect([r.hp, r.fever]).toEqual([hp, fever]);
+  });
 });
 
 describe('equilíbrio entre personagens', () => {
   // partida perfeita: 476 objetos a ~5 por segundo, Fever ligado assim que enche (autoplay)
-  function perfectRunBonus(buffs: typeof NO_BUFFS) {
+  function perfectRunBonus(buffs: typeof NO_BUFFS, ghosts = 0) {
     const total = 476;
     const r = new GameRules(total, buffs);
+    for (let i = 0; i < ghosts; i++) r.ghostHit(ghosts);
     for (let i = 0; i < total; i++) {
       const t = i * 0.19;
       if (r.feverReady) r.activateFever(t);
@@ -77,7 +87,10 @@ describe('equilíbrio entre personagens', () => {
   }
 
   it('bônus de uma partida perfeita fica entre 5% e 15% para todo mundo', () => {
-    const ratios = CHARACTERS.map((c) => [c.id, perfectRunBonus(c.buffs)] as const);
+    // a Ryo ainda acerta todas as ghost notes do Groove Zone (+1%)
+    const ratios = CHARACTERS.map(
+      (c) => [c.id, perfectRunBonus(c.buffs, c.id === 'ryo' ? 10 : 0)] as const,
+    );
     for (const [id, ratio] of ratios) {
       expect(ratio, id).toBeGreaterThan(0.05);
       expect(ratio, id).toBeLessThan(0.15);

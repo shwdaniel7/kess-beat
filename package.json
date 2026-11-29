@@ -19,7 +19,8 @@
     "assets": "node tools/optimize-assets.mjs",
     "charts:convert-v1": "node tools/convert-charts.ts",
     "charts:auto": "node tools/autochart.ts",
-    "charts:drums": "node tools/drumchart.ts"
+    "charts:drums": "node tools/drumchart.ts",
+    "charts:bass": "node tools/basschart.ts"
   },
   "dependencies": {
     "@fontsource/caveat": "5.3.0",

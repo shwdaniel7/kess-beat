@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { compileChart } from './compile';
+import { ghostNotes } from './ghosts';
 import { densestWindow, soloWindows } from './sections';
 import type { ChartV2 } from './types';
 import { ChartError, validateChart } from './validate';
@@ -63,6 +64,41 @@ describe('soloWindows', () => {
     const c = base();
     c.sections = [{ kind: 'solo', beat: 4, endBeat: 2 }];
     expect(() => validateChart(c)).toThrow(/sections/);
+  });
+});
+
+describe('ghostNotes', () => {
+  const bass = (notes: ChartV2['notes']): ChartV2 => ({
+    ...base(),
+    instrument: 'bass',
+    offsetMs: 0,
+    notes,
+    sections: [{ kind: 'solo', beat: 0, endBeat: 8 }],
+  });
+
+  it('põe uma meio tempo depois da nota, em cada intervalo de 1 tempo ou mais, só no trecho', () => {
+    const c = bass([
+      { beat: 0, lane: 0 },
+      { beat: 2, lane: 1 },
+      { beat: 2.5, lane: 2 },
+      { beat: 9, lane: 3 },
+    ]);
+    // 0→2 ganha uma em 0,5 (0,25 s a 120 BPM); 2→2,5 é curto; 2,5→9 sai do trecho
+    expect(ghostNotes(compileChart(c))).toEqual([{ time: 0.25, lane: 0 }]);
+  });
+
+  it('pula para uma lane vizinha quando a lane está ocupada', () => {
+    const c = bass([
+      { beat: 0, lane: 0, length: 1.5 },
+      { beat: 2, lane: 2 },
+    ]);
+    // o hold da lane 0 vai até o beat 1,5: a ghost em 0,5 cai na lane 1
+    expect(ghostNotes(compileChart(c))).toEqual([{ time: 0.25, lane: 1 }]);
+  });
+
+  it('aceita o instrumento e recusa um desconhecido', () => {
+    expect(validateChart(bass([])).instrument).toBe('bass');
+    expect(() => validateChart({ ...bass([]), instrument: 'flauta' })).toThrow(/instrument/);
   });
 });
 

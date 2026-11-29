@@ -46,7 +46,13 @@ export type JudgeEvent =
       time: number;
     }
   | { type: 'holdStart'; note: CompiledNote; time: number }
-  | { type: 'ghost'; lane: number; time: number };
+  | {
+      type: 'ghost';
+      lane: number;
+      time: number;
+      /** índice da ghost note da Ryo que este aperto acertou (preenchido pela sessão) */
+      ghostNote?: number;
+    };
 
 /**
  * Julgamento puro: recebe pressões/solturas com tempo de áudio e emite eventos.

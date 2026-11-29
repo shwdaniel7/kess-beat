@@ -1,5 +1,5 @@
 import { validateChart } from '$core/chart/validate';
-import type { ChartV2 } from '$core/chart/types';
+import type { ChartV2, Instrument } from '$core/chart/types';
 import chartIndex from './charts/index.json';
 
 export interface SongInfo {
@@ -19,8 +19,9 @@ export interface ChartInfo {
   key: string;
   name: string;
   level: number;
-  /** 4 = guitarra (todas menos a Nijika), 5 = bateria da Nijika */
+  /** 4 = guitarra e baixo, 5 = bateria da Nijika */
   lanes: number;
+  instrument: Instrument;
   notes: number;
   holds: number;
   bpm: number;
@@ -48,9 +49,11 @@ export const SONGS: SongInfo[] = [
 
 export const CHARTS = chartIndex as ChartInfo[];
 
-/** Charts da música; com `lanes`, só os do instrumento (4 = guitarra, 5 = bateria). */
-export function chartsFor(songId: string, lanes?: number): ChartInfo[] {
-  return CHARTS.filter((c) => c.song === songId && (lanes === undefined || c.lanes === lanes)).sort(
+/** Charts da música; com `instrument`, só os daquele instrumento. */
+export function chartsFor(songId: string, instrument?: Instrument): ChartInfo[] {
+  return CHARTS.filter(
+    (c) => c.song === songId && (instrument === undefined || c.instrument === instrument),
+  ).sort(
     (a, b) => a.level - b.level,
   );
 }

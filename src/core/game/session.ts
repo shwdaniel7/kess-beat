@@ -1,6 +1,7 @@
 ﻿import type { AudioEngine, MusicHandle } from '../audio/engine';
 import type { SynthSfx } from '../audio/synth';
 import type { CompiledChart } from '../chart/compile';
+import type { GhostNote } from '../chart/ghosts';
 import type { LaneInput } from '../input/keyboard';
 import { Judge, type JudgeEvent } from '../judge/judge';
 import { OffsetStats, ScoreTracker } from '../judge/score';
@@ -64,6 +65,9 @@ export class GameSession {
   private tickIdx = 0;
 
   private readonly laneSfx: AudioBuffer[] | undefined;
+  /** ghost notes da Ryo e quais já foram acertadas */
+  readonly ghosts: GhostNote[];
+  private readonly ghostHit: Uint8Array;
 
   onFinish: ((r: SessionResult) => void) | null = null;
   onFail: ((reason: string) => void) | null = null;
@@ -78,8 +82,12 @@ export class GameSession {
     buffs?: Buffs;
     /** som próprio de cada lane (bateria da Nijika); sem isso, o "toc" padrão */
     laneSfx?: AudioBuffer[];
+    /** ghost notes (modo da Ryo): apertar a lane perto delas dá bônus */
+    ghosts?: GhostNote[];
   }) {
     this.laneSfx = opts.laneSfx;
+    this.ghosts = opts.ghosts ?? [];
+    this.ghostHit = new Uint8Array(this.ghosts.length);
     this.chart = opts.chart;
     this.audio = opts.audio;
     this.music = opts.music;
@@ -92,6 +100,14 @@ export class GameSession {
       noFail: this.settings.autoplay,
     });
     this.clock = new SongClock(audioContextSource(this.audio.ctx));
+
+    // o autoplay também toca as ghost notes
+    if (this.settings.autoplay)
+      for (const g of this.ghosts)
+        this.autoKeys.push(
+          { lane: g.lane, time: g.time, down: true },
+          { lane: g.lane, time: g.time + 0.04, down: false },
+        );
 
     const leadIn = this.settings.scrollTimeMs / 1000 + 1.2;
     this.startPos = Math.min(0, this.chart.firstTime - leadIn);
@@ -179,6 +195,7 @@ export class GameSession {
     this.judge.advance(t - this.inputOffset);
     const events = this.judge.drain();
     for (const ev of events) {
+      if (ev.type === 'ghost') this.matchGhost(ev);
       if (ev.type !== 'judge') continue;
       const { keepCombo } = this.rules.judge(ev.judgement, ev.time);
       this.score.add(ev.judgement, keepCombo);
@@ -197,6 +214,17 @@ export class GameSession {
 
     if (t >= this.endTime && this.judge.done) this.finish();
     return { time: t, events };
+  }
+
+  /** aperto sem nota: se cair numa ghost note (±0,1 s, mesma lane), vale bônus */
+  private matchGhost(ev: Extract<JudgeEvent, { type: 'ghost' }>) {
+    const i = this.ghosts.findIndex(
+      (g, k) => !this.ghostHit[k] && g.lane === ev.lane && Math.abs(g.time - ev.time) <= 0.1,
+    );
+    if (i < 0) return;
+    this.ghostHit[i] = 1;
+    ev.ghostNote = i;
+    this.rules.ghostHit(this.ghosts.length);
   }
 
   private hitSfx(lane: number): AudioBuffer {

@@ -1,5 +1,6 @@
 import { getAudio } from '$core/audio/engine';
 import { NO_BUFFS, type Buffs } from '$core/game/rules';
+import type { Instrument } from '$core/chart/types';
 
 export interface Character {
   id: string;
@@ -9,6 +10,8 @@ export interface Character {
   color: number;
   perk: string;
   buffs: Buffs;
+  /** charts que aparecem na seleção quando ela joga */
+  instrument: Instrument;
   sprite: string;
   bg: string;
   /** fundo da partida, já desfocado no build */
@@ -29,6 +32,7 @@ const char = (c: Omit<Character, 'sprite' | 'bg' | 'bgBlur' | 'voice'>): Charact
 export const CHARACTERS: Character[] = [
   char({
     id: 'bocchi',
+    instrument: 'guitar',
     name: 'Hitori Gotoh',
     role: 'Guitarra',
     color: 0xe86ca6,
@@ -37,6 +41,7 @@ export const CHARACTERS: Character[] = [
   }),
   char({
     id: 'nijika',
+    instrument: 'drums',
     name: 'Nijika Ijichi',
     role: 'Bateria · Líder',
     color: 0xf2d64b,
@@ -45,6 +50,7 @@ export const CHARACTERS: Character[] = [
   }),
   char({
     id: 'ryo',
+    instrument: 'bass',
     name: 'Ryo Yamada',
     role: 'Baixo',
     color: 0x3a8fd9,
@@ -53,6 +59,7 @@ export const CHARACTERS: Character[] = [
   }),
   char({
     id: 'kita',
+    instrument: 'guitar',
     name: 'Ikuyo Kita',
     role: 'Vocal · Guitarra',
     color: 0xe63e3e,

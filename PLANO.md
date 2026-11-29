@@ -207,8 +207,16 @@ Cada personagem toca **a parte dela** da mesma música, com interface e mecânic
 - **Gerador** (`npm run charts:drums`, `tools/lib/drumchart.ts`): ataques por faixa (graves = bumbo, 1,5–5 kHz = caixa, 7–11 kHz = chimbal/prato), grade por dificuldade e um "jeito de rock" para desempatar (bumbo no 1 e 3, caixa no 2 e 4, prato abrindo compasso, viradas no tom antes do prato e no fim de cada 8 compassos). Teto de bumbo por dificuldade (o baixo vaza nos graves). Fácil: só caixa, prato e bumbo.
 - Protótipo das variantes (A–H, incluindo a com o modelo 3D `models/`): branch `prototype/nijika-drums`.
 
+### Ryo: baixo (pronto, 2026-11-28)
+- **Visual** (`src/render/modes/ryo/bass.ts`, canvas 2D): 4 cordas em pé (Mi Lá Ré Sol = D F J K, da mais grossa à mais fina) que vibram no acerto. As notas **sobem** até a linha de acerto no alto. Slap = duas notas ligadas por uma barra rosa.
+- **Groove**: desvio padrão dos últimos 16 acertos (errar sempre igual ainda conta). A linha de acerto brilha mais com groove alto; o número fica no canto.
+- **Groove Zone** (o "solo" da Ryo: trecho marcado com `S` ou o mais denso): as cordas se abrem, ondas de osciloscópio batem no tempo e aparecem **ghost notes** (×), notas abafadas no contratempo depois de cada nota com 1 tempo ou mais de espaço. São opcionais: acertar dá bônus (todas juntas = 1% do score), errar não quebra combo. No fim do trecho aparece "GROOVE DO TRECHO X%".
+- **Ghost notes** são derivadas na hora (`src/core/chart/ghosts.ts`), não ficam no arquivo; a sessão pontua (`GameSession.ghosts`) e o autoplay também toca.
+- **Charts de baixo**: `bass-<dificuldade>.json` com `instrument: "bass"`. Cada personagem vê os charts do seu instrumento (`Character.instrument`, `chartsFor(song, instrument)`). Sons de corda sintetizados (`SynthSfx.bass`).
+- **Gerador** (`npm run charts:bass`, `tools/lib/basschart.ts`): ataques na faixa grave (40–260 Hz) dão o tempo; a altura (espectro de produto harmônico) escolhe a corda pelos quartis da música. Uma nota por vez, hold com 3 tempos ou mais de espaço, slap nos 1º tempos mais fortes (Normal+).
+- Protótipo das variantes (A–E, momentos E1–E5): branch `prototype/ryo-bass`. Decisões: cordas deitadas (A) eram bonitas mas difíceis de ler; as notas subindo (C/E) ganharam. "Slap time" (E3) foi rejeitado porque nem toda música tem trecho de slaps seguidos.
+
 ### Próximos modos
-- **Ryo (baixo)**: groove — premia constância do timing (UR), slaps (2 teclas).
 - **Kita (voz)**: linha de melodia contínua (mouse/setas ou microfone); melodia desenhada no editor.
 
 ## 6. Checklist de assets
